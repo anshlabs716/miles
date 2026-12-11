@@ -98,3 +98,53 @@
   
   console.log('MILES landing page initialized');
 })();
+
+// Screenshot Carousel
+(function() {
+  const track = document.querySelector('.screenshot-track');
+  const images = document.querySelectorAll('.screenshot-img');
+  const dots = document.querySelectorAll('.dot');
+  const prevBtn = document.querySelector('.carousel-btn.prev');
+  const nextBtn = document.querySelector('.carousel-btn.next');
+  
+  if (!track || images.length === 0) return;
+  
+  let currentIndex = 0;
+  const total = images.length;
+  
+  function goToSlide(index) {
+    if (index < 0) index = total - 1;
+    if (index >= total) index = 0;
+    
+    track.style.transform = `translateX(-${index * 100}%)`;
+    
+    images.forEach((img, i) => {
+      img.classList.toggle('active', i === index);
+    });
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === index);
+    });
+    currentIndex = index;
+  }
+  
+  prevBtn?.addEventListener('click', () => goToSlide(currentIndex - 1));
+  nextBtn?.addEventListener('click', () => goToSlide(currentIndex + 1));
+  
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => goToSlide(i));
+  });
+  
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+    if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+  });
+  
+  // Auto-advance
+  let autoAdvance = setInterval(() => goToSlide(currentIndex + 1), 5000);
+  
+  track.addEventListener('mouseenter', () => clearInterval(autoAdvance));
+  track.addEventListener('mouseleave', () => {
+    autoAdvance = setInterval(() => goToSlide(currentIndex + 1), 5000);
+  });
+})();

@@ -60,40 +60,27 @@
           </div>
         </div>
         
-        <div class="phone-mockup">
-          <div class="screen">
-            <div class="ui-preview">
-              <div class="metric-row">
-                <div class="metric-card">
-                  <div class="metric-value">12,345</div>
-                  <div class="metric-label">Steps Today</div>
-                </div>
-                <div class="metric-card">
-                  <div class="metric-value">3.2 km</div>
-                  <div class="metric-label">Distance</div>
-                </div>
-              </div>
-              <div class="metric-row">
-                <div class="metric-card wide">
-                  <div class="metric-value">47 min</div>
-                  <div class="metric-label">Active Time</div>
-                </div>
-              </div>
-              <div class="activity-graph" role="img" aria-label="Weekly activity chart">
-                <div class="bar" style="--bar-height: 25%"></div>
-                <div class="bar" style="--bar-height: 60%"></div>
-                <div class="bar" style="--bar-height: 40%"></div>
-                <div class="bar" style="--bar-height: 80%"></div>
-                <div class="bar" style="--bar-height: 55%"></div>
-                <div class="bar" style="--bar-height: 90%"></div>
-                <div class="bar" style="--bar-height: 35%"></div>
-              </div>
-              <div class="graph-labels">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-              </div>
+                <div class="screenshot-showcase">
+          <div class="screenshot-carousel">
+            <button class="carousel-btn prev" aria-label="Previous screenshot">‹</button>
+            <div class="screenshot-track">
+              <img src="./1-dashboard.webp" alt="Dashboard — step count, distance, active time" class="screenshot-img active" loading="lazy">
+              <img src="./2-journal-history.webp" alt="Journal history — past workouts and activities" class="screenshot-img" loading="lazy">
+              <img src="./3-trends-records.webp" alt="Trends and records — weekly progress and personal bests" class="screenshot-img" loading="lazy">
+              <img src="./4-training.webp" alt="Training workouts — structured plans and sessions" class="screenshot-img" loading="lazy">
+              <img src="./5-maps-navigation.webp" alt="Maps and navigation — OpenStreetMap route tracking" class="screenshot-img" loading="lazy">
+              <img src="./6-maps-satellite.webp" alt="Satellite maps — USGS imagery overlay" class="screenshot-img" loading="lazy">
             </div>
+            <button class="carousel-btn next" aria-label="Next screenshot">›</button>
           </div>
-          <div class="status-bar"></div>
+          <div class="carousel-dots">
+            <button class="dot active" data-index="0" aria-label="Screenshot 1"></button>
+            <button class="dot" data-index="1" aria-label="Screenshot 2"></button>
+            <button class="dot" data-index="2" aria-label="Screenshot 3"></button>
+            <button class="dot" data-index="3" aria-label="Screenshot 4"></button>
+            <button class="dot" data-index="4" aria-label="Screenshot 5"></button>
+            <button class="dot" data-index="5" aria-label="Screenshot 6"></button>
+          </div>
         </div>
       </div>
     </div>
