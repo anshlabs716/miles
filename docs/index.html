@@ -4,82 +4,116 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MILES — Privacy-First Step & Activity Tracker for Android</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta name="description" content="MILES is a privacy-focused, open-source Android step and activity tracker with GPS routes, OpenStreetMap maps, and local storage. No account, no ads, no mandatory analytics.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://anshlabs716.github.io/miles/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <meta name="description" content="MILES is a privacy-focused, open-source Android step and activity tracker with offline OpenStreetMap mapping, local Room storage, and no cloud telemetry.">
-  <meta property="og:title" content="MILES">
-  <meta property="og:description" content="Privacy-focused step and activity tracker with GPS, offline maps, and zero telemetry.">
-  <meta property="og:image" content="docs/app-icon.png">
-  <meta property="og:url" content="https://anshlabs716.github.io/miles">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MILES — Privacy-First Activity Tracker for Android">
+  <meta property="og:description" content="Open-source step and activity tracker with GPS, OpenStreetMap maps, and local-first storage. No account required.">
+  <meta property="og:image" content="https://anshlabs716.github.io/miles/app-icon.png">
+  <meta property="og:url" content="https://anshlabs716.github.io/miles/">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Set theme before first paint to avoid a flash of the wrong theme -->
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      try { theme = localStorage.getItem('miles-theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      root.setAttribute('data-theme', theme);
+      root.classList.add('js');
+    })();
+  </script>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to main content</a>
-  
-  <button class="theme-toggle" aria-label="Toggle light/dark mode">🌙</button>
-  
+
+  <button class="theme-toggle" type="button" aria-label="Switch to light mode">🌙</button>
+
   <header class="hero">
     <div class="container">
       <div class="hero-grid">
         <div class="hero-content">
-          <div class="hero-badge">v1.1.6 • 100% Kotlin • GPLv3</div>
+          <a class="hero-badge" href="https://github.com/anshlabs716/miles/releases">v1.1.7 · Kotlin / Compose · GPLv3</a>
           <h1>MILES</h1>
-          <p class="tagline">Privacy-first step and activity tracking with GPS, offline OpenStreetMap mapping, and zero telemetry.</p>
-          
+          <p class="tagline">A privacy-focused step and activity tracker for Android — GPS routes, OpenStreetMap maps, and local-first storage. No account required.</p>
+
           <div class="hero-mission">
-            <h3>Your data. Your device. No compromises.</h3>
-            <p>Most trackers phone home — sending your health data to Samsung Health, Google Fit. Your activity becomes their product.</p>
-            <p>MILES is different. No accounts. No cloud. No tracking. Everything stays on your device.</p>
+            <h3>Your data. Your device.</h3>
+            <p>Most trackers sync your steps, routes and workouts to a cloud account. MILES has no cloud service to sync to.</p>
+            <p>No account, no ads, no mandatory analytics. Your history lives in a local database on your phone.</p>
           </div>
-          
+
           <div class="cta-buttons">
-            <a href="https://github.com/anshlabs716/miles" class="btn btn-primary">GitHub Repo</a>
-            <a href="https://f-droid.org/packages/com.anshlabs.miles/" class="btn btn-secondary">Get on F-Droid</a>
+            <a href="https://github.com/anshlabs716/miles" class="btn btn-primary">View on GitHub</a>
+            <a href="https://f-droid.org/packages/com.anshlabs.miles/" class="btn btn-secondary">Install from F-Droid</a>
           </div>
-          
-          <div class="hero-trust">
-            <div class="trust-item">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+          <ul class="hero-trust">
+            <li class="trust-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
-              <span>No telemetry</span>
-            </div>
-            <div class="trust-item">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              <span>No account or ads</span>
+            </li>
+            <li class="trust-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/>
+                <polyline points="8 6 2 12 8 18"/>
               </svg>
               <span>Open source</span>
-            </div>
-            <div class="trust-item">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 6v6l4 2"/>
+            </li>
+            <li class="trust-item">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
               </svg>
-              <span>Works offline</span>
-            </div>
-          </div>
+              <span>Stored on-device</span>
+            </li>
+          </ul>
         </div>
-        
-                <div class="screenshot-showcase">
-          <div class="screenshot-carousel">
-            <button class="carousel-btn prev" aria-label="Previous screenshot">‹</button>
-            <div class="screenshot-track">
-              <img src="./1-dashboard.webp" alt="Dashboard — step count, distance, active time" class="screenshot-img active" loading="lazy">
-              <img src="./2-journal-history.webp" alt="Journal history — past workouts and activities" class="screenshot-img" loading="lazy">
-              <img src="./3-trends-records.webp" alt="Trends and records — weekly progress and personal bests" class="screenshot-img" loading="lazy">
-              <img src="./4-training.webp" alt="Training workouts — structured plans and sessions" class="screenshot-img" loading="lazy">
-              <img src="./5-maps-navigation.webp" alt="Maps and navigation — OpenStreetMap route tracking" class="screenshot-img" loading="lazy">
-              <img src="./6-maps-satellite.webp" alt="Satellite maps — USGS imagery overlay" class="screenshot-img" loading="lazy">
+
+        <div class="screenshot-showcase">
+          <div class="screenshot-carousel" role="region" aria-roledescription="carousel" aria-label="App screenshots" tabindex="0">
+            <button class="carousel-btn prev" type="button" aria-label="Previous screenshot" aria-controls="carousel-track">‹</button>
+            <div class="screenshot-viewport">
+              <div class="screenshot-track" id="carousel-track" aria-live="off">
+                <div class="slide" role="tabpanel" id="slide-0" aria-roledescription="slide" aria-label="1 of 6">
+                  <img src="./1-dashboard.webp" width="720" height="1560" alt="Dashboard — step count, distance and active time" decoding="async" fetchpriority="high">
+                </div>
+                <div class="slide" role="tabpanel" id="slide-1" aria-roledescription="slide" aria-label="2 of 6" aria-hidden="true">
+                  <img src="./2-journal-history.webp" width="720" height="1560" alt="Journal — history of past workouts and activities" loading="lazy" decoding="async">
+                </div>
+                <div class="slide" role="tabpanel" id="slide-2" aria-roledescription="slide" aria-label="3 of 6" aria-hidden="true">
+                  <img src="./3-trends-records.webp" width="720" height="1560" alt="Trends and records — weekly progress and personal bests" loading="lazy" decoding="async">
+                </div>
+                <div class="slide" role="tabpanel" id="slide-3" aria-roledescription="slide" aria-label="4 of 6" aria-hidden="true">
+                  <img src="./4-training.webp" width="720" height="1560" alt="Training — workouts and sessions" loading="lazy" decoding="async">
+                </div>
+                <div class="slide" role="tabpanel" id="slide-4" aria-roledescription="slide" aria-label="5 of 6" aria-hidden="true">
+                  <img src="./5-maps-navigation.webp" width="720" height="1560" alt="Maps and navigation — route tracking on OpenStreetMap" loading="lazy" decoding="async">
+                </div>
+                <div class="slide" role="tabpanel" id="slide-5" aria-roledescription="slide" aria-label="6 of 6" aria-hidden="true">
+                  <img src="./6-maps-satellite.webp" width="720" height="1560" alt="Satellite map layer" loading="lazy" decoding="async">
+                </div>
+              </div>
             </div>
-            <button class="carousel-btn next" aria-label="Next screenshot">›</button>
+            <button class="carousel-btn next" type="button" aria-label="Next screenshot" aria-controls="carousel-track">›</button>
           </div>
-          <div class="carousel-dots">
-            <button class="dot active" data-index="0" aria-label="Screenshot 1"></button>
-            <button class="dot" data-index="1" aria-label="Screenshot 2"></button>
-            <button class="dot" data-index="2" aria-label="Screenshot 3"></button>
-            <button class="dot" data-index="3" aria-label="Screenshot 4"></button>
-            <button class="dot" data-index="4" aria-label="Screenshot 5"></button>
-            <button class="dot" data-index="5" aria-label="Screenshot 6"></button>
+          <div class="carousel-dots" role="tablist" aria-label="Choose screenshot">
+            <button class="dot active" type="button" role="tab" aria-selected="true" aria-controls="slide-0" aria-label="Screenshot 1" data-index="0"></button>
+            <button class="dot" type="button" role="tab" aria-selected="false" aria-controls="slide-1" aria-label="Screenshot 2" data-index="1" tabindex="-1"></button>
+            <button class="dot" type="button" role="tab" aria-selected="false" aria-controls="slide-2" aria-label="Screenshot 3" data-index="2" tabindex="-1"></button>
+            <button class="dot" type="button" role="tab" aria-selected="false" aria-controls="slide-3" aria-label="Screenshot 4" data-index="3" tabindex="-1"></button>
+            <button class="dot" type="button" role="tab" aria-selected="false" aria-controls="slide-4" aria-label="Screenshot 5" data-index="4" tabindex="-1"></button>
+            <button class="dot" type="button" role="tab" aria-selected="false" aria-controls="slide-5" aria-label="Screenshot 6" data-index="5" tabindex="-1"></button>
           </div>
         </div>
       </div>
@@ -89,250 +123,237 @@
   <main id="main" class="container">
     <section class="features" id="features">
       <div class="section-header">
-        <h2>✨ Core Features</h2>
-        <p class="section-caption">Built for privacy, accuracy, and your control</p>
+        <h2>Core Features</h2>
+        <p class="section-caption">Built for real sensor data, portability, and your control</p>
       </div>
       <div class="features-grid">
-        <div class="feature-card">
+        <article class="feature-card">
           <div class="feature-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 3L2 12h3v9H14v-6H9L12 3zm5.5 5.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-4zm0 5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h2c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-2zm-7 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h2c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-2zm7-8.75a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5z"/>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
             </svg>
           </div>
-          <h3>Step & Activity Tracking</h3>
-          <p>Accurate step counting using device sensors. Track walking, running, cycling, hiking, and workouts — automatically or manually.</p>
+          <h3>Step &amp; Activity Tracking</h3>
+          <p>Step counting from your device's sensors, plus recording for walking, running, cycling, hiking and workouts. MILES does not intentionally generate fake step, GPS or heart-rate data.</p>
           <ul class="feature-details">
-            <li>Real sensor data (no fake steps)</li>
-            <li>Auto-detect walk/run/cycle/hike</li>
-            <li>Manual workout recording</li>
-            <li>Weekly goals & badges</li>
+            <li>Real step counting</li>
+            <li>Walk, run, cycle, hike and workout recording</li>
+            <li>Weekly progress and personal records</li>
+            <li>Structured training sessions</li>
           </ul>
-        </div>
-        
-        <div class="feature-card">
+        </article>
+
+        <article class="feature-card">
           <div class="feature-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 3L2 12h3v9H14v-6H9L12 3zm5.5 5.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h4c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-4zm0 5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h2c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-2zm-7 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h2c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-2zm7-8.75a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5z"/>
-              <path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 8v4l3-3"/>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+              <line x1="8" y1="2" x2="8" y2="18"/>
+              <line x1="16" y1="6" x2="16" y2="22"/>
             </svg>
           </div>
-          <h3>OpenStreetMap GPS Tracking</h3>
-          <p>GPS-powered route tracking with offline OpenStreetMap maps. View paths, distance, elevation without ever needing internet for map data.</p>
+          <h3>GPS &amp; OpenStreetMap</h3>
+          <p>Record routes with GPS and view them on OpenStreetMap-based maps. Map tiles and routing requests go to the map provider you're using, and nothing else.</p>
           <ul class="feature-details">
-            <li>Offline map tiles (OSM, CARTO, CyclOSM, USGS)</li>
-            <li>Route recording with elevation profiles</li>
-            <li>Turn-by-turn navigation (OSRM)</li>
-            <li>Satellite & street view</li>
+            <li>Route recording and saved routes</li>
+            <li>Street, topo and satellite map layers</li>
+            <li>Navigation with OSRM routing</li>
+            <li>Location is requested only when you use it</li>
           </ul>
-        </div>
-        
-        <div class="feature-card">
+        </article>
+
+        <article class="feature-card">
           <div class="feature-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-              <line x1="16" y1="2" x2="16" y2="6"/>
-              <line x1="8" y1="2" x2="8" y2="6"/>
-              <line x1="3" y1="10" x2="21" y2="10"/>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3"/>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
             </svg>
           </div>
           <h3>Local Room Storage</h3>
-          <p>All activity data stored locally in Room database. Zero telemetry, zero cloud sync. Your history is yours — delete anytime, no traces left behind.</p>
+          <p>Your activity history, saved routes, goals and settings live in a local database on your device. The app doesn't upload them anywhere.</p>
           <ul class="feature-details">
-            <li>Zero telemetry / analytics</li>
-            <li>No crash reporting</li>
-            <li>Full export: GPX, CSV, JSON, TCX</li>
-            <li>Import from any app</li>
+            <li>No account, ads or mandatory analytics</li>
+            <li>Export as GPX, CSV, JSON or TCX</li>
+            <li>Full backup and restore</li>
+            <li>Delete your history from inside the app</li>
           </ul>
-        </div>
-        
-        <div class="feature-card">
+        </article>
+
+        <article class="feature-card">
           <div class="feature-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 2v2M12 20v2M4.93 4.93l2.83 2.83M16.36 16.36l2.83 2.83M1 12h2M20 12h2M4.93 19.07l2.83-2.83M16.36 7.64l2.83-2.83"/>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="7"/>
+              <polyline points="12 9 12 12 13.5 13.5"/>
+              <path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"/>
             </svg>
           </div>
-          <h3>Battery Efficient</h3>
-          <p>Optimized sensor polling and GPS usage. Activity tracking runs unobtrusively without draining your battery — designed for all-day and all-night wear.</p>
+          <h3>Sensors, Health Connect &amp; Wear OS</h3>
+          <p>Connect Bluetooth heart-rate straps and cadence sensors, and optionally share steps and exercise sessions with Health Connect. A Wear OS companion is a separate project.</p>
           <ul class="feature-details">
-            <li>Smart GPS duty cycling</li>
-            <li>Adaptive sensor polling</li>
-            <li>No background wake locks</li>
-            <li>All-day battery life</li>
+            <li>Bluetooth LE sensor support</li>
+            <li>Optional Health Connect (steps and exercise only)</li>
+            <li>Watch sync over your local network</li>
+            <li>No Google Play Services required</li>
           </ul>
-        </div>
-        
-        <div class="feature-card">
+        </article>
+
+        <article class="feature-card">
           <div class="feature-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M17 18a5 5 0 0 0-10 0M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"/>
+              <line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/>
+              <line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/>
+              <line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
             </svg>
           </div>
-          <h3>Health Connect & Wear OS</h3>
-          <p>Sync with Android Health Connect. Companion Wear OS app syncs via local network (UDP/TCP) — no Google Play Services required.</p>
+          <h3>Customizable &amp; Accessible</h3>
+          <p>Make it yours with themes, launcher icons, an optional Fitness Pet, Lazy Days, movement reminders and accessibility options.</p>
           <ul class="feature-details">
-            <li>Health Connect integration</li>
-            <li>Wear OS companion (separate app)</li>
-            <li>Local network sync (no cloud)</li>
-            <li>Works without Google Services</li>
-          </ul>
-        </div>
-        
-        <div class="feature-card">
-          <div class="feature-icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 14.21 3H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            </svg>
-          </div>
-          <h3>Customizable & Accessible</h3>
-          <p>Themes, launcher icons, Fitness Pet, Lazy Days, movement reminders, MILES Studio diagnostics — make it yours.</p>
-          <ul class="feature-details">
-            <li>Themes & custom icons</li>
-            <li>Fitness Pet companion</li>
-            <li>Lazy Days & movement reminders</li>
+            <li>Themes and custom launcher icons</li>
+            <li>Optional Fitness Pet companion</li>
+            <li>Lazy Days and movement reminders</li>
             <li>MILES Studio diagnostics</li>
           </ul>
-        </div>
+        </article>
       </div>
     </section>
 
     <section class="mission" id="mission">
       <div class="section-header">
-        <h2>🎯 Why MILES Exists</h2>
-        <p class="section-caption">The problem with modern health tracking</p>
+        <h2>Why MILES Is Different</h2>
+        <p class="section-caption">What the built-in trackers do, and what MILES does instead</p>
       </div>
       <div class="mission-content">
         <div class="problem-card">
           <h3>The Problem</h3>
-          <p>Your watch already counts steps. Samsung, Apple, Google — they all have trackers. And they all have one thing in common: <strong>it phones home.</strong></p>
-          <p>Your health data — steps, heart rate, workouts, GPS routes — gets synced to their servers, tied to an account, used for their analytics and advertising. You have no "keep my data on the device" switch. Even with sync disabled, telemetry still flows.</p>
-          <p>Deleting their app breaks your ecosystem. You cannot replace it with your own.</p>
+          <p>Built-in trackers are tied to an account. Your steps, heart rate, workouts and GPS routes sync to a cloud service run by the platform.</p>
+          <p>You don't choose where that data lives, and switching to another app usually means a limited export at best.</p>
         </div>
         <div class="solution-card">
-          <h3>The MILES Solution</h3>
-          <p><strong>MILES collects nothing.</strong> No account, no server, no analytics, no crash reporting, no telemetry, no Google Play Services required.</p>
-          <p>Everything — every workout, every route, every personal best — is stored in a local Room database on your device and nowhere else. Uninstall it and it's gone, with no copy left on anyone's servers.</p>
-          <p>You can verify this yourself: MILES has no proprietary dependencies. Install it, put the phone in airplane mode, and it keeps working.</p>
+          <h3>The MILES Approach</h3>
+          <p><strong>No account, no cloud service, no ads, no mandatory analytics.</strong> History, saved routes, goals and settings stay in a local database on your device.</p>
+          <p>Only what you ask for leaves the phone: map tiles and routing requests to the map provider, optional online weather (a switch in Settings), and files you export yourself.</p>
+          <p>It's open source under GPLv3, so you don't have to take our word for any of it.</p>
         </div>
       </div>
-      <div class="mission-quote">
-        <blockquote>"Real data. Real tracking. Portable data. Your device. Your data."</blockquote>
-        <cite>— AnshLabs716</cite>
-      </div>
+      <figure class="mission-quote">
+        <blockquote>Real data. Real tracking. Portable data. Your device. Your data.</blockquote>
+        <figcaption>— AnshLabs716</figcaption>
+      </figure>
     </section>
 
     <section class="comparison" id="comparison">
       <div class="section-header">
-        <h2>📊 MILES vs. The Alternatives</h2>
-        <p class="section-caption">How we stack up against the built-in trackers</p>
+        <h2>MILES vs. The Built-In Trackers</h2>
+        <p class="section-caption">How MILES compares with Google Fit and Samsung Health</p>
       </div>
       <div class="comparison-table">
         <table>
+          <caption class="sr-only">Feature comparison of MILES, Google Fit and Samsung Health</caption>
           <thead>
             <tr>
-              <th>Feature</th>
-              <th>MILES</th>
-              <th>Google Fit</th>
-              <th>Apple Health</th>
-              <th>Samsung Health</th>
+              <th scope="col">Feature</th>
+              <th scope="col">MILES</th>
+              <th scope="col">Google Fit</th>
+              <th scope="col">Samsung Health</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Data leaves the device</td>
-              <td class="no">No</td>
-              <td class="yes">Yes</td>
-              <td class="yes">Yes</td>
-              <td class="yes">Yes</td>
+              <th scope="row">Cloud account sync</th>
+              <td class="no" data-label="MILES">No</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
             </tr>
             <tr>
-              <td>Requires account</td>
-              <td class="no">No</td>
-              <td class="yes">Yes</td>
-              <td class="yes">Yes</td>
-              <td class="yes">Yes</td>
+              <th scope="row">Requires an account</th>
+              <td class="no" data-label="MILES">No</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
             </tr>
             <tr>
-              <td>Open source</td>
-              <td class="yes">GPLv3</td>
-              <td class="no">No</td>
-              <td class="no">No</td>
-              <td class="no">No</td>
+              <th scope="row">Open source</th>
+              <td class="yes" data-label="MILES">Yes (GPLv3)</td>
+              <td class="no" data-label="Google Fit">No</td>
+              <td class="no" data-label="Samsung Health">No</td>
             </tr>
             <tr>
-              <td>Works without Google Services</td>
-              <td class="yes">Yes</td>
-              <td class="no">No</td>
-              <td class="yes">Yes (limited)</td>
-              <td class="no">No</td>
+              <th scope="row">Requires Google Play Services</th>
+              <td class="no" data-label="MILES">No</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="no" data-label="Samsung Health">No</td>
             </tr>
             <tr>
-              <td>Export your data</td>
-              <td class="yes">GPX, CSV, JSON, TCX</td>
-              <td class="partial">Limited</td>
-              <td class="partial">Limited</td>
-              <td class="partial">Limited</td>
+              <th scope="row">Export your data</th>
+              <td class="yes" data-label="MILES">GPX, CSV, JSON, TCX</td>
+              <td class="partial" data-label="Google Fit">Limited</td>
+              <td class="partial" data-label="Samsung Health">Limited</td>
             </tr>
             <tr>
-              <td>No telemetry</td>
-              <td class="yes">Yes</td>
-              <td class="no">No</td>
-              <td class="no">No</td>
-              <td class="no">No</td>
+              <th scope="row">Mandatory analytics</th>
+              <td class="no" data-label="MILES">No</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="table-note">MILES keeps your activity data on-device. Map tiles and routing requests still go to the map provider while you use maps.</p>
     </section>
 
     <section class="tech-stack" id="tech-stack">
       <div class="section-header">
-        <h2>🛠️ Tech Stack & Architecture</h2>
-        <p class="section-caption">Modern Android, built for privacy</p>
+        <h2>Tech Stack</h2>
+        <p class="section-caption">Modern Android, built local-first</p>
       </div>
-      <div class="tech-badges">
-        <span class="badge">Kotlin</span>
-        <span class="badge">Jetpack Compose</span>
-        <span class="badge">Room</span>
-        <span class="badge">OpenStreetMap</span>
-        <span class="badge">Health Connect</span>
-        <span class="badge">Coroutines</span>
-        <span class="badge">Material 3</span>
-        <span class="badge">Bluetooth LE / GATT</span>
-        <span class="badge">Android SDK</span>
-        <span class="badge">Sensor APIs</span>
-      </div>
+      <ul class="tech-badges">
+        <li class="badge">Kotlin</li>
+        <li class="badge">Jetpack Compose</li>
+        <li class="badge">Material 3</li>
+        <li class="badge">Room</li>
+        <li class="badge">Coroutines</li>
+        <li class="badge">OpenStreetMap</li>
+        <li class="badge">Health Connect</li>
+        <li class="badge">Bluetooth LE / GATT</li>
+        <li class="badge">Sensor &amp; Location APIs</li>
+      </ul>
       <div class="architecture-note">
-        <p>MILES follows a modular architecture: UI (Compose), data (Room), business logic (Coroutines), sensors (native APIs). The Wear OS companion uses local-network discovery (UDP beacon + TCP) for phone sync — no Google Play Services required. Both apps are F-Droid eligible.</p>
+        <p>MILES is written entirely in Kotlin: Compose for the UI, Room for local storage, Coroutines for async work, and native Android sensor and location APIs. The Wear OS companion is a <a href="https://github.com/anshlabs716/miles-wearos">separate project</a> that finds the phone app over the local network (UDP beacon + TCP), with no Google Play Services. Both apps are F-Droid eligible.</p>
       </div>
     </section>
 
     <section class="get-started" id="get-started">
       <div class="section-header">
-        <h2>🚀 Get Started</h2>
+        <h2>Get Started</h2>
         <p class="section-caption">Download, install, start tracking — no account needed</p>
       </div>
       <div class="get-started-links">
         <a href="https://github.com/anshlabs716/miles/releases" class="btn btn-primary">Download Latest Release</a>
         <a href="https://f-droid.org/packages/com.anshlabs.miles/" class="btn btn-secondary">Install from F-Droid</a>
-        <a href="https://github.com/anshlabs716/miles#building" class="btn btn-outline">Build from Source</a>
+        <a href="https://github.com/anshlabs716/miles/blob/main/docs/building.md" class="btn btn-outline">Build from Source</a>
       </div>
-      <p class="build-note">Requires: Android 8.0+ • No Google Play Services • Works on GrapheneOS, LineageOS, /e/OS</p>
+      <p class="build-note">Requires Android 8.0 (API 26) or newer · No Google Play Services required</p>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container">
-      <div class="footer-links">
+      <nav class="footer-links" aria-label="Project links">
         <a href="https://github.com/anshlabs716/miles" class="footer-link">GitHub Repository</a>
         <a href="https://f-droid.org/packages/com.anshlabs.miles/" class="footer-link">F-Droid</a>
         <a href="https://github.com/anshlabs716/miles/releases" class="footer-link">Releases</a>
         <a href="https://github.com/anshlabs716/miles/issues" class="footer-link">Issues</a>
+        <a href="https://github.com/anshlabs716/miles/blob/main/PRIVACY.md" class="footer-link">Privacy Policy</a>
         <a href="https://github.com/anshlabs716/miles/blob/main/CONTRIBUTING.md" class="footer-link">Contribute</a>
-      </div>
+      </nav>
       <div class="footer-bottom">
-        <p>MILES © 2024 AnshLabs716. Licensed under <a href="https://choosealicense.com/licenses/gpl-3.0/">GPLv3</a>.</p>
-        <p>Privacy-first offline activity tracking for Android.</p>
+        <p>Made by <a href="https://github.com/anshlabs716">AnshLabs716</a>. Licensed under <a href="https://github.com/anshlabs716/miles/blob/main/LICENSE">GPLv3</a>.</p>
+        <p>MILES v1.1.7 · Privacy-first activity tracking for Android</p>
       </div>
     </div>
   </footer>

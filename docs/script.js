@@ -1,150 +1,192 @@
-// MILES Landing Page — Vanilla JS Interactivity
-// Theme toggle and mobile navigation
+// MILES landing page — theme toggle, scroll reveal, screenshot carousel.
+// Vanilla JS, no dependencies. The initial theme is set by an inline script in <head>.
 
-(function() {
-  // Check for saved theme preference or system preference
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const savedTheme = localStorage.getItem('miles-theme');
-  const html = document.documentElement;
-  
-  // Set initial theme
-  if (savedTheme) {
-    html.setAttribute('data-theme', savedTheme);
-  } else if (prefersDark) {
-    html.setAttribute('data-theme', 'dark');
-  }
-  
-  // Theme toggle button
-  const themeToggle = document.createElement('button');
-  themeToggle.className = 'mobile-nav-btn';
-  themeToggle.setAttribute('aria-label', 'Toggle light/dark mode');
-  themeToggle.innerHTML = '🌙';
-  themeToggle.style.cssText = `
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 100;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--fg-primary);
-    transition: var(--transition);
-  `;
-  
-  themeToggle.addEventListener('click', () => {
-    const currentTheme = html.getAttribute('data-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('miles-theme', newTheme);
-    // Update icon
-    themeToggle.innerHTML = newTheme === 'dark' ? '🌙' : '☀️';
-  });
-  
-  document.body.insertBefore(themeToggle, document.body.firstChild);
-  
-  // Close buttons and CTA interactions
-  const ctaButtons = document.querySelectorAll('.btn-primary, .btn-secondary');
-  ctaButtons.forEach(btn => {
-    btn.addEventListener('focus', () => btn.classList.add('focus-visible'));
-    btn.addEventListener('blur', () => btn.classList.remove('focus-visible'));
-  });
-  
-  // Smooth scroll for anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-  });
-  
-  // Intersection Observer for section fade-in animations
-  const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -60px 0px'
-  };
-  
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.style.opacity = '1';
-        entry.target.style.transform = 'translateY(0)';
-      }
-    });
-  }, observerOptions);
-  
-  // Observe all sections
-  document.querySelectorAll('section').forEach(section => {
-    section.style.opacity = '0';
-    section.style.transform = 'translateY(20px)';
-    section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    observer.observe(section);
-  });
-  
-  // F-Droid badge badge pulse on load (subtle)
-  setTimeout(() => {
-    const fdtBtn = document.querySelector('.btn-secondary');
-    if (fdtBtn) {
-      fdtBtn.style.transition = 'transform 0.3s ease';
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- Theme toggle ---------- */
+  var toggle = document.querySelector('.theme-toggle');
+
+  function storedTheme() {
+    try {
+      var t = localStorage.getItem('miles-theme');
+      return t === 'light' || t === 'dark' ? t : null;
+    } catch (e) {
+      return null;
     }
-  }, 500);
-  
-  console.log('MILES landing page initialized');
+  }
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    if (!toggle) return;
+    var isDark = theme === 'dark';
+    toggle.textContent = isDark ? '🌙' : '☀️';
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('miles-theme', next); } catch (e) {}
+    });
+  }
+
+  // Follow the OS setting live, but only until the visitor picks a theme themselves.
+  var lightQuery = window.matchMedia('(prefers-color-scheme: light)');
+  var onSystemChange = function (e) {
+    if (!storedTheme()) applyTheme(e.matches ? 'light' : 'dark');
+  };
+  if (lightQuery.addEventListener) lightQuery.addEventListener('change', onSystemChange);
+  else if (lightQuery.addListener) lightQuery.addListener(onSystemChange);
+
+  /* ---------- Scroll reveal ---------- */
+  var sections = document.querySelectorAll('main section');
+  if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+    sections.forEach(function (section) {
+      section.classList.add('reveal');
+      io.observe(section);
+    });
+  }
 })();
 
-// Screenshot Carousel
-(function() {
-  const track = document.querySelector('.screenshot-track');
-  const images = document.querySelectorAll('.screenshot-img');
-  const dots = document.querySelectorAll('.dot');
-  const prevBtn = document.querySelector('.carousel-btn.prev');
-  const nextBtn = document.querySelector('.carousel-btn.next');
-  
-  if (!track || images.length === 0) return;
-  
-  let currentIndex = 0;
-  const total = images.length;
-  
-  function goToSlide(index) {
-    if (index < 0) index = total - 1;
-    if (index >= total) index = 0;
-    
-    track.style.transform = `translateX(-${index * 100}%)`;
-    
-    images.forEach((img, i) => {
-      img.classList.toggle('active', i === index);
+/* ---------- Screenshot carousel ---------- */
+(function () {
+  'use strict';
+
+  var carousel = document.querySelector('.screenshot-carousel');
+  var track = document.querySelector('.screenshot-track');
+  var slides = document.querySelectorAll('.slide');
+  var dots = document.querySelectorAll('.dot');
+  var prevBtn = document.querySelector('.carousel-btn.prev');
+  var nextBtn = document.querySelector('.carousel-btn.next');
+  var dotList = document.querySelector('.carousel-dots');
+
+  if (!carousel || !track || slides.length === 0) return;
+
+  var total = slides.length;
+  var current = 0;
+  var timer = null;
+  var AUTO_MS = 5000;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function goTo(index, opts) {
+    opts = opts || {};
+    current = (index + total) % total;
+
+    // The track is exactly one viewport wide and each slide is flex: 0 0 100%,
+    // so one slide = 100% of the track width.
+    track.style.transform = 'translateX(-' + current * 100 + '%)';
+
+    slides.forEach(function (slide, i) {
+      var active = i === current;
+      slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      if (active) slide.removeAttribute('inert');
+      else slide.setAttribute('inert', '');
     });
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === index);
+
+    dots.forEach(function (dot, i) {
+      var active = i === current;
+      dot.classList.toggle('active', active);
+      dot.setAttribute('aria-selected', active ? 'true' : 'false');
+      dot.tabIndex = active ? 0 : -1;
+      if (active && opts.focusDot) dot.focus();
     });
-    currentIndex = index;
   }
-  
-  prevBtn?.addEventListener('click', () => goToSlide(currentIndex - 1));
-  nextBtn?.addEventListener('click', () => goToSlide(currentIndex + 1));
-  
-  dots.forEach((dot, i) => {
-    dot.addEventListener('click', () => goToSlide(i));
+
+  /* Autoplay: off for reduced-motion users, paused on hover, focus, touch and hidden tabs */
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  function start() {
+    stop();
+    if (reduceMotion.matches || document.hidden) return;
+    timer = setInterval(function () { goTo(current + 1); }, AUTO_MS);
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); start(); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); start(); });
+
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () { goTo(i); start(); });
   });
-  
-  // Keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
-    if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+
+  // Arrow keys move between dots (tabs pattern)
+  if (dotList) {
+    dotList.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowRight') next = current + 1;
+      else if (e.key === 'ArrowLeft') next = current - 1;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = total - 1;
+      if (next === null) return;
+      e.preventDefault();
+      goTo(next, { focusDot: true });
+      start();
+    });
+  }
+
+  // Arrow keys on the carousel itself, only while it has focus (never hijacks page scrolling)
+  carousel.addEventListener('keydown', function (e) {
+    if (e.target !== carousel && !carousel.contains(e.target)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); start(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); start(); }
   });
-  
-  // Auto-advance
-  let autoAdvance = setInterval(() => goToSlide(currentIndex + 1), 5000);
-  
-  track.addEventListener('mouseenter', () => clearInterval(autoAdvance));
-  track.addEventListener('mouseleave', () => {
-    autoAdvance = setInterval(() => goToSlide(currentIndex + 1), 5000);
+
+  /* Swipe (pointer events: touch, pen and mouse drag) */
+  var startX = 0;
+  var startY = 0;
+  var tracking = false;
+
+  carousel.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.carousel-btn')) return;
+    tracking = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    stop();
   });
+
+  function endSwipe(e) {
+    if (!tracking) return;
+    tracking = false;
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+    // Horizontal swipe of at least 40px that is more horizontal than vertical
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      goTo(dx < 0 ? current + 1 : current - 1);
+    }
+    start();
+  }
+
+  carousel.addEventListener('pointerup', endSwipe);
+  carousel.addEventListener('pointercancel', function () { tracking = false; start(); });
+
+  // Pause on hover / keyboard focus
+  carousel.addEventListener('mouseenter', stop);
+  carousel.addEventListener('mouseleave', start);
+  carousel.addEventListener('focusin', stop);
+  carousel.addEventListener('focusout', function (e) {
+    if (!carousel.contains(e.relatedTarget)) start();
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else start();
+  });
+
+  goTo(0);
+  start();
 })();
