@@ -655,11 +655,11 @@ private fun StyleStep(
         Spacer(modifier = Modifier.height(10.dp))
 
         val themeOptions = listOf(
-            Triple(BaseThemeOption.TWILIGHT, "Cosmic Twilight", "Deep navy and glowing blue"),
+            Triple(BaseThemeOption.TWILIGHT, "Cosmic Twilight", "Deep navy and glowing violet"),
             Triple(BaseThemeOption.AMOLED, "Pure AMOLED", "Infinite pitch black (#000000)"),
             Triple(BaseThemeOption.AMOLED_RED, "AMOLED Crimson", "Sport carbon and track red"),
             Triple(BaseThemeOption.LIGHT, "Clean Light", "Bright, high-contrast daytime palette"),
-            Triple(BaseThemeOption.STOCK, "Brand Cyan", "Fixed flat palette (no dynamic tint)")
+            Triple(BaseThemeOption.STOCK, "Material You", "Dynamic Android system theme")
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

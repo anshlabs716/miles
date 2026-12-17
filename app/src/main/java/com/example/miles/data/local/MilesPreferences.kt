@@ -22,7 +22,7 @@ enum class AppIconOption(
 ) {
     DEFAULT("Twilight Cyan", "com.example.MainActivityDefault", 0xFF00E5FF, "Original electric cyan runner on dark navy"),
     AMOLED_RED("AMOLED Crimson", "com.example.MainActivityAmoledRed", 0xFFFF2D55, "Deep crimson runner on pure pitch AMOLED black"),
-    TWILIGHT("Twilight Blue", "com.example.MainActivityTwilight", 0xFF4A9EFF, "Cool blue runner in twilight nebula"),
+    TWILIGHT("Twilight Violet", "com.example.MainActivityTwilight", 0xFFB388FF, "Neon purple runner in twilight nebula"),
     EMERALD("Emerald Sprint", "com.example.MainActivityEmerald", 0xFF00E676, "Hyper emerald green on deep forest"),
     MONOCHROME("Pitch Monochrome", "com.example.MainActivityMonochrome", 0xFFEEEEEE, "Minimalist stark white on obsidian"),
     SOLAR_GOLD("Solar Kinetic Gold", "com.example.MainActivitySolar", 0xFFFFD600, "Radiant amber gold on carbon dark"),

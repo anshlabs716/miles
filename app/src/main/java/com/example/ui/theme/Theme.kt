@@ -1,14 +1,18 @@
 package com.example.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.example.miles.data.local.BaseThemeOption
 
 val LocalLiquidGlassEnabled = compositionLocalOf { true }
@@ -36,10 +40,10 @@ private val MilesLightColorScheme = lightColorScheme(
 
 // 2. TWILIGHT (The Signature MILES Space Vibe)
 private val MilesTwilightColorScheme = darkColorScheme(
-    primary = Color(0xFF4A9EFF),
-    onPrimary = Color(0xFF00284D),
-    primaryContainer = Color(0xFF0B3B66),
-    onPrimaryContainer = Color(0xFFCFE6FF),
+    primary = Color(0xFF7A70FF),
+    onPrimary = Color(0xFF0C0E24),
+    primaryContainer = Color(0xFF332B7A),
+    onPrimaryContainer = Color(0xFFE6E2FF),
     secondary = Color(0xFF00E5FF),
     onSecondary = Color(0xFF00363D),
     secondaryContainer = Color(0xFF004F59),
@@ -47,11 +51,11 @@ private val MilesTwilightColorScheme = darkColorScheme(
     tertiary = Color(0xFFFF5252),
     background = Color(0xFF0C0E1F),
     onBackground = Color(0xFFECEEF8),
-    surface = Color(0xFF141A2B),
+    surface = Color(0xFF151833),
     onSurface = Color(0xFFECEEF8),
-    surfaceVariant = Color(0xFF1E2438),
+    surfaceVariant = Color(0xFF202447),
     onSurfaceVariant = Color(0xFFB5BACD),
-    outline = Color(0xFF2E3A52)
+    outline = Color(0xFF383E6E)
 )
 
 // 3. AMOLED (True Pure Black, Ultra Contrast)
@@ -94,32 +98,13 @@ private val MilesAmoledRedColorScheme = darkColorScheme(
     outline = Color(0xFF470E18)
 )
 
-// 5. STOCK (Brand cyan, hardcoded — no dynamic color)
-private val MilesStockDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF00E5FF),
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF003840),
-    onPrimaryContainer = Color(0xFFB3F5FF),
-    secondary = Color(0xFF69F0AE),
-    onSecondary = Color(0xFF00381B),
-    secondaryContainer = Color(0xFF005228),
-    onSecondaryContainer = Color(0xFFB9FFCE),
-    tertiary = Color(0xFFFFAB00),
-    background = Color(0xFF0D1117),
-    onBackground = Color(0xFFE6EDF3),
-    surface = Color(0xFF10161D),
-    onSurface = Color(0xFFE6EDF3),
-    surfaceVariant = Color(0xFF1B232B),
-    onSurfaceVariant = Color(0xFFC3CDD6),
-    outline = Color(0xFF2E3A46)
-)
-
 @Composable
 fun MilesTheme(
     themeOption: BaseThemeOption = BaseThemeOption.TWILIGHT,
     liquidGlassEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
 
     val colorScheme: ColorScheme = when (themeOption) {
@@ -128,7 +113,11 @@ fun MilesTheme(
         BaseThemeOption.AMOLED -> MilesAmoledColorScheme
         BaseThemeOption.AMOLED_RED -> MilesAmoledRedColorScheme
         BaseThemeOption.STOCK -> {
-            if (systemDark) MilesStockDarkColorScheme else MilesLightColorScheme
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (systemDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            } else {
+                if (systemDark) MilesTwilightColorScheme else MilesLightColorScheme
+            }
         }
     }
 

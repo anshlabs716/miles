@@ -1,14 +1,18 @@
 package com.example.miles.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import com.example.miles.data.local.BaseThemeOption
 
 import com.example.miles.data.local.AccessibilitySettings
@@ -60,22 +64,22 @@ private val ProtanopiaColorScheme = darkColorScheme(
 
 // Deuteranopia Theme (optimized for green-blind)
 private val DeuteranopiaColorScheme = darkColorScheme(
-    primary = Color(0xFF2670FF), // Strong Blue
+    primary = Color(0xFF7209B7), // Deep Purple
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF00315E),
-    onPrimaryContainer = Color(0xFFCCE0FF),
-    secondary = Color(0xFFFFBE0B), // Strong Gold
-    onSecondary = Color.Black,
-    secondaryContainer = Color(0xFF664900),
-    onSecondaryContainer = Color(0xFFFFEEB3),
+    primaryContainer = Color(0xFF3A0063),
+    onPrimaryContainer = Color(0xFFE9C5FF),
+    secondary = Color(0xFFF72585), // Magenta
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFF7A043C),
+    onSecondaryContainer = Color(0xFFFFCBE1),
     tertiary = Color(0xFF4CC9F0),
-    background = Color(0xFF0A0F1A),
-    onBackground = Color(0xFFF0F4FA),
-    surface = Color(0xFF121A2B),
-    onSurface = Color(0xFFF0F4FA),
-    surfaceVariant = Color(0xFF1C2740),
-    onSurfaceVariant = Color(0xFFC9D4E6),
-    outline = Color(0xFF4A5F85)
+    background = Color(0xFF0E071A),
+    onBackground = Color(0xFFF3EDFA),
+    surface = Color(0xFF180E2B),
+    onSurface = Color(0xFFF3EDFA),
+    surfaceVariant = Color(0xFF271942),
+    onSurfaceVariant = Color(0xFFD4C7E6),
+    outline = Color(0xFF5B4385)
 )
 
 // Tritanopia Theme (optimized for blue-blind)
@@ -121,10 +125,10 @@ private val MilesLightColorScheme = lightColorScheme(
 
 // 2. TWILIGHT (The Signature MILES Space Vibe)
 private val MilesTwilightColorScheme = darkColorScheme(
-    primary = Color(0xFF4A9EFF),
-    onPrimary = Color(0xFF00284D),
-    primaryContainer = Color(0xFF0B3B66),
-    onPrimaryContainer = Color(0xFFCFE6FF),
+    primary = Color(0xFF7A70FF),
+    onPrimary = Color(0xFF0C0E24),
+    primaryContainer = Color(0xFF332B7A),
+    onPrimaryContainer = Color(0xFFE6E2FF),
     secondary = Color(0xFF00E5FF),
     onSecondary = Color(0xFF00363D),
     secondaryContainer = Color(0xFF004F59),
@@ -132,11 +136,11 @@ private val MilesTwilightColorScheme = darkColorScheme(
     tertiary = Color(0xFFFF5252),
     background = Color(0xFF0C0E1F),
     onBackground = Color(0xFFECEEF8),
-    surface = Color(0xFF141A2B),
+    surface = Color(0xFF151833),
     onSurface = Color(0xFFECEEF8),
-    surfaceVariant = Color(0xFF1E2438),
+    surfaceVariant = Color(0xFF202447),
     onSurfaceVariant = Color(0xFFB5BACD),
-    outline = Color(0xFF2E3A52)
+    outline = Color(0xFF383E6E)
 )
 
 // 3. AMOLED (True Pure Black, Ultra Contrast)
@@ -179,26 +183,6 @@ private val MilesAmoledRedColorScheme = darkColorScheme(
     outline = Color(0xFF470E18)
 )
 
-// 5. STOCK (Brand cyan, hardcoded — no dynamic color)
-private val MilesStockDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF00E5FF),
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF003840),
-    onPrimaryContainer = Color(0xFFB3F5FF),
-    secondary = Color(0xFF69F0AE),
-    onSecondary = Color(0xFF00381B),
-    secondaryContainer = Color(0xFF005228),
-    onSecondaryContainer = Color(0xFFB9FFCE),
-    tertiary = Color(0xFFFFAB00),
-    background = Color(0xFF0D1117),
-    onBackground = Color(0xFFE6EDF3),
-    surface = Color(0xFF10161D),
-    onSurface = Color(0xFFE6EDF3),
-    surfaceVariant = Color(0xFF1B232B),
-    onSurfaceVariant = Color(0xFFC3CDD6),
-    outline = Color(0xFF2E3A46)
-)
-
 @Composable
 fun MilesTheme(
     themeOption: BaseThemeOption = BaseThemeOption.TWILIGHT,
@@ -206,6 +190,7 @@ fun MilesTheme(
     accessibility: AccessibilitySettings = AccessibilitySettings(),
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
 
     val baseColorScheme: ColorScheme = when {
@@ -220,7 +205,11 @@ fun MilesTheme(
             BaseThemeOption.AMOLED -> MilesAmoledColorScheme
             BaseThemeOption.AMOLED_RED -> MilesAmoledRedColorScheme
             BaseThemeOption.STOCK -> {
-                if (systemDark) MilesStockDarkColorScheme else MilesLightColorScheme
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (systemDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                } else {
+                    if (systemDark) MilesTwilightColorScheme else MilesLightColorScheme
+                }
             }
         }
     }
