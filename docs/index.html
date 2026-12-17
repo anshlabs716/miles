@@ -245,61 +245,109 @@
 
     <section class="comparison" id="comparison">
       <div class="section-header">
-        <h2>MILES vs. The Built-In Trackers</h2>
-        <p class="section-caption">How MILES compares with Google Fit and Samsung Health</p>
+        <h2>MILES vs. The Alternatives</h2>
+        <p class="section-caption">Built-in trackers want your cloud account. Most open-source trackers make you trade features for privacy. MILES does neither.</p>
       </div>
       <div class="comparison-table">
         <table>
-          <caption class="sr-only">Feature comparison of MILES, Google Fit and Samsung Health</caption>
+          <caption class="sr-only">Feature comparison of MILES, FitoTrack, Stepsy, Mi Fitness, Google Fit and Samsung Health</caption>
           <thead>
             <tr>
               <th scope="col">Feature</th>
               <th scope="col">MILES</th>
+              <th scope="col">FitoTrack</th>
+              <th scope="col">Stepsy</th>
+              <th scope="col">Mi Fitness</th>
               <th scope="col">Google Fit</th>
               <th scope="col">Samsung Health</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Cloud account sync</th>
-              <td class="no" data-label="MILES">No</td>
-              <td class="yes" data-label="Google Fit">Yes</td>
-              <td class="yes" data-label="Samsung Health">Yes</td>
-            </tr>
-            <tr>
-              <th scope="row">Requires an account</th>
-              <td class="no" data-label="MILES">No</td>
-              <td class="yes" data-label="Google Fit">Yes</td>
-              <td class="yes" data-label="Samsung Health">Yes</td>
-            </tr>
-            <tr>
               <th scope="row">Open source</th>
               <td class="yes" data-label="MILES">Yes (GPLv3)</td>
+              <td class="yes" data-label="FitoTrack">Yes (GPLv3)</td>
+              <td class="yes" data-label="Stepsy">Yes (GPLv3)</td>
+              <td class="no" data-label="Mi Fitness">No</td>
               <td class="no" data-label="Google Fit">No</td>
               <td class="no" data-label="Samsung Health">No</td>
             </tr>
             <tr>
-              <th scope="row">Requires Google Play Services</th>
+              <th scope="row">Requires an account</th>
               <td class="no" data-label="MILES">No</td>
+              <td class="no" data-label="FitoTrack">No</td>
+              <td class="no" data-label="Stepsy">No</td>
+              <td class="yes" data-label="Mi Fitness">Yes (Xiaomi)</td>
               <td class="yes" data-label="Google Fit">Yes</td>
-              <td class="no" data-label="Samsung Health">No</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Cloud sync of your data</th>
+              <td class="no" data-label="MILES">No</td>
+              <td class="no" data-label="FitoTrack">No</td>
+              <td class="no" data-label="Stepsy">No</td>
+              <td class="yes" data-label="Mi Fitness">Yes (required)</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Steps without opening the app</th>
+              <td class="yes" data-label="MILES">Yes</td>
+              <td class="partial" data-label="FitoTrack">Workouts only</td>
+              <td class="yes" data-label="Stepsy">Yes</td>
+              <td class="partial" data-label="Mi Fitness">Band + app alive</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Health Connect</th>
+              <td class="yes" data-label="MILES">Optional</td>
+              <td class="no" data-label="FitoTrack">In development</td>
+              <td class="no" data-label="Stepsy">No</td>
+              <td class="partial" data-label="Mi Fitness">Cloud sync on</td>
+              <td class="yes" data-label="Google Fit">Built-in</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">GPS routes with maps</th>
+              <td class="yes" data-label="MILES">Yes (offline OSM)</td>
+              <td class="yes" data-label="FitoTrack">Yes (online)</td>
+              <td class="no" data-label="Stepsy">No</td>
+              <td class="partial" data-label="Mi Fitness">With a band</td>
+              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Samsung Health">Yes</td>
             </tr>
             <tr>
               <th scope="row">Export your data</th>
               <td class="yes" data-label="MILES">GPX, CSV, JSON, TCX</td>
+              <td class="yes" data-label="FitoTrack">GPX, CSV</td>
+              <td class="yes" data-label="Stepsy">JSON, CSV</td>
+              <td class="partial" data-label="Mi Fitness">Via cloud</td>
               <td class="partial" data-label="Google Fit">Limited</td>
               <td class="partial" data-label="Samsung Health">Limited</td>
             </tr>
             <tr>
               <th scope="row">Mandatory analytics</th>
               <td class="no" data-label="MILES">No</td>
+              <td class="no" data-label="FitoTrack">No</td>
+              <td class="no" data-label="Stepsy">No</td>
+              <td class="yes" data-label="Mi Fitness">Yes</td>
               <td class="yes" data-label="Google Fit">Yes</td>
               <td class="yes" data-label="Samsung Health">Yes</td>
+            </tr>
+            <tr>
+              <th scope="row">Modern, customizable UI</th>
+              <td class="yes" data-label="MILES">Material 3 + themes</td>
+              <td class="partial" data-label="FitoTrack">Dated</td>
+              <td class="partial" data-label="Stepsy">Steps only</td>
+              <td class="partial" data-label="Mi Fitness">Busy</td>
+              <td class="partial" data-label="Google Fit">Being retired</td>
+              <td class="yes" data-label="Samsung Health">Modern</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">MILES keeps your activity data on-device. Map tiles and routing requests still go to the map provider while you use maps.</p>
+      <p class="table-note">Competitor columns reflect their public store listings as of December 2026. FitoTrack's Health Connect export and continuous step tracking are open, unmerged pull requests. Stepsy counts steps only and has no Health Connect support. Mi Fitness requires an Xiaomi account with cloud sync enabled for Health Connect. MILES keeps your activity data on-device — only map tiles, routing requests, optional weather, and exports you trigger leave the phone.</p>
     </section>
 
     <section class="tech-stack" id="tech-stack">

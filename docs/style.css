@@ -432,7 +432,7 @@ section:nth-child(even) .feature-card { background: var(--bg-dark); }
 .comparison-table table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 600px;
+  min-width: 780px;
 }
 
 .comparison-table th,
