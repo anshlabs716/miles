@@ -372,6 +372,16 @@ section:nth-child(even) .feature-card { background: var(--bg-dark); }
   flex-shrink: 0;
 }
 
+/* Feature joke — aside, not a bullet */
+.feature-joke {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
 /* Mission lead lines */
 .mission-lead {
   max-width: 720px;
