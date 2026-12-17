@@ -423,24 +423,6 @@ section:nth-child(even) .feature-card { background: var(--bg-dark); }
 
 .solution-card strong { color: var(--fg-primary); }
 
-.mission-quote {
-  text-align: center;
-  margin-top: 48px;
-  padding: 16px;
-}
-
-.mission-quote blockquote {
-  font-size: clamp(1.1rem, 3vw, 1.5rem);
-  font-style: italic;
-  margin: 0 auto 12px;
-  max-width: 700px;
-}
-
-.mission-quote figcaption {
-  color: var(--fg-muted);
-  font-size: 0.9rem;
-}
-
 /* Comparison table — desktop */
 .comparison-table {
   overflow-x: auto;
