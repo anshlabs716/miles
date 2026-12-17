@@ -423,6 +423,25 @@ section:nth-child(even) .feature-card { background: var(--bg-dark); }
 
 .solution-card strong { color: var(--fg-primary); }
 
+/* FOSS gap callout */
+.foss-callout {
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+
+.foss-callout p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.foss-callout strong { color: var(--fg-primary); }
+
 /* Comparison table — desktop */
 .comparison-table {
   overflow-x: auto;
