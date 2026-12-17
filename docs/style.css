@@ -605,6 +605,15 @@ section:nth-child(even) .feature-card { background: var(--bg-dark); }
 
 .footer-bottom a { color: var(--accent); }
 
+.footer-note {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--fg-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
 /* Screenshot carousel */
 .screenshot-showcase {
   width: 100%;
