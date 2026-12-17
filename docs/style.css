@@ -614,6 +614,13 @@ section:nth-child(even) .feature-card { background: var(--bg-dark); }
   opacity: 0.85;
 }
 
+.footer-note .chibi {
+  width: 18px;
+  height: 19px;
+  vertical-align: -5px;
+  margin-right: 3px;
+}
+
 /* Screenshot carousel */
 .screenshot-showcase {
   width: 100%;
