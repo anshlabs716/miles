@@ -124,7 +124,7 @@
     <section class="features" id="features">
       <div class="section-header">
         <h2>Core Features</h2>
-        <p class="section-caption">Built for real sensor data, portability, and your control</p>
+        <p class="section-caption">Built for real sensor data, easy exports, and your control</p>
       </div>
       <div class="features-grid">
         <article class="feature-card">
@@ -134,7 +134,7 @@
             </svg>
           </div>
           <h3>Step &amp; Activity Tracking</h3>
-          <p>Step counting from your device's sensors, plus recording for walking, running, cycling, hiking and workouts. MILES does not intentionally generate fake step, GPS or heart-rate data.</p>
+          <p>Step counting from your device's sensors, plus recording for walking, running, cycling, hiking and workouts. MILES does not intentionally generate fake step, GPS or heart-rate data. Your pedometer is not a slot machine.</p>
           <ul class="feature-details">
             <li>Real step counting</li>
             <li>Walk, run, cycle, hike and workout recording</li>
@@ -158,6 +158,7 @@
             <li>Street, topo and satellite map layers</li>
             <li>Navigation with OSRM routing</li>
             <li>Location is requested only when you use it</li>
+            <li>We're a step tracker, not a spy.</li>
           </ul>
         </article>
 
@@ -176,6 +177,7 @@
             <li>Export as GPX, CSV, JSON or TCX</li>
             <li>Full backup and restore</li>
             <li>Delete your history from inside the app</li>
+            <li>One tap. No support ticket. No 'we're sorry to see you go' email.</li>
           </ul>
         </article>
 
@@ -193,6 +195,7 @@
             <li>Bluetooth LE sensor support</li>
             <li>Optional Health Connect (steps and exercise only)</li>
             <li>Watch sync over your local network</li>
+            <li>No cloud, no Play Services, no reason to be surprised by your battery drain.</li>
             <li>No Google Play Services required</li>
           </ul>
         </article>
@@ -212,10 +215,11 @@
             </svg>
           </div>
           <h3>Customizable &amp; Accessible</h3>
-          <p>Make it yours with themes, launcher icons, an optional Fitness Pet, Lazy Days, movement reminders and accessibility options.</p>
+          <p>Themes, custom launcher icons, an optional Fitness Pet, Lazy Days, movement reminders, and accessibility options.</p>
           <ul class="feature-details">
             <li>Themes and custom launcher icons</li>
             <li>Optional Fitness Pet companion</li>
+            <li>It gets sad when you don't move. That's the whole point.</li>
             <li>Lazy Days and movement reminders</li>
             <li>MILES Studio diagnostics</li>
           </ul>
@@ -223,35 +227,16 @@
       </div>
     </section>
 
-    <section class="mission" id="mission">
+    <section class="comparison" id="comparison">
       <div class="section-header">
         <h2>Why MILES Is Different</h2>
         <p class="section-caption">What the built-in trackers do, and what MILES does instead</p>
       </div>
-      <div class="mission-content">
-        <div class="problem-card">
-          <h3>The Problem</h3>
-          <p>Built-in trackers are tied to an account. Your steps, heart rate, workouts and GPS routes sync to a cloud service run by the platform.</p>
-          <p>You don't choose where that data lives, and switching to another app usually means a limited export at best.</p>
-        </div>
-        <div class="solution-card">
-          <h3>The MILES Approach</h3>
-          <p><strong>No account, no cloud service, no ads, no mandatory analytics.</strong> History, saved routes, goals and settings stay in a local database on your device.</p>
-          <p>Only what you ask for leaves the phone: map tiles and routing requests to the map provider, optional online weather (a switch in Settings), and files you export yourself.</p>
-          <p>It's open source under GPLv3, so you don't have to take our word for any of it.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="comparison" id="comparison">
-      <div class="section-header">
-        <h2>MILES vs. The Alternatives</h2>
-        <p class="section-caption">Built-in trackers want your cloud account. Open-source trackers split into workout loggers stuck in 2009 and step counters that stop at a widget. MILES does the whole job.</p>
-      </div>
+      <p class="mission-lead">Built-in trackers are tied to an account you can't leave without losing your data. Your steps are held hostage by a cloud service.</p>
       <div class="foss-callout">
-        <p><strong>Open source shouldn't mean half an app.</strong> Most FOSS fitness trackers split into two camps. The workout loggers look like they were last redesigned in 2009 — no all-day step counting, no Health Connect, no widgets, and your route only records while a workout session is running (FitoTrack, we're looking at you 👀). The step counters are better kept but stop right after the widget: no GPS routes, no Health Connect, no workout recording, no watch app. MILES is the whole thing: background steps, GPS routes on offline maps, Health Connect, three home-screen widgets, and a Wear OS companion — all stored locally.</p>
+        <p><strong>Open source shouldn't mean half an app.</strong> Most FOSS fitness trackers split into two camps. The workout loggers look like they were last redesigned in 2009 — no all-day step counting, no Health Connect, no widgets, and your route only records while a workout session is running. (FitoTrack, we're not mad at you. You're open source, no account, no tracking. You're just... a very committed 2009 person.) The step counters are better kept but stop right after the widget: no GPS routes, no Health Connect, no workout recording, no watch app. MILES is the whole thing: background steps, GPS routes on offline maps, Health Connect, three home-screen widgets, and a Wear OS companion — all stored locally.</p>
       </div>
-      </div>
+      <p class="mission-lead">Mi Fitness, Google Fit, and Samsung Health all want your account, your cloud, and your consent to a terms-of-service update you won't read. MILES wants your step count and your silence.</p>
       <div class="comparison-table">
         <table>
           <caption class="sr-only">Feature comparison of MILES, Mi Fitness, Google Fit and Samsung Health</caption>
@@ -275,7 +260,7 @@
             <tr>
               <th scope="row">Requires an account</th>
               <td class="no" data-label="MILES">No</td>
-              <td class="yes" data-label="Mi Fitness">Yes (Xiaomi)</td>
+              <td class="yes" data-label="Mi Fitness">Yes (Xiaomi, cloud sync on by default, no opt-out for Health Connect)</td>
               <td class="yes" data-label="Google Fit">Yes</td>
               <td class="yes" data-label="Samsung Health">Yes</td>
             </tr>
@@ -283,7 +268,7 @@
               <th scope="row">Cloud sync of your data</th>
               <td class="no" data-label="MILES">No</td>
               <td class="yes" data-label="Mi Fitness">Yes (required)</td>
-              <td class="yes" data-label="Google Fit">Yes</td>
+              <td class="yes" data-label="Google Fit">Yes (and it's being retired, so good luck with that)</td>
               <td class="yes" data-label="Samsung Health">Yes</td>
             </tr>
             <tr>
@@ -312,7 +297,7 @@
               <td class="yes" data-label="MILES">GPX, CSV, JSON, TCX</td>
               <td class="partial" data-label="Mi Fitness">Via cloud</td>
               <td class="partial" data-label="Google Fit">Limited</td>
-              <td class="partial" data-label="Samsung Health">Limited</td>
+              <td class="partial" data-label="Samsung Health">Limited (to another Samsung account, presumably)</td>
             </tr>
             <tr>
               <th scope="row">Mandatory analytics</th>
@@ -324,14 +309,15 @@
             <tr>
               <th scope="row">Modern, customizable UI</th>
               <td class="yes" data-label="MILES">Material 3 + themes</td>
-              <td class="partial" data-label="Mi Fitness">Busy</td>
+              <td class="partial" data-label="Mi Fitness">Busy (account required to open settings)</td>
               <td class="partial" data-label="Google Fit">Being retired</td>
-              <td class="yes" data-label="Samsung Health">Modern</td>
+              <td class="yes" data-label="Samsung Health">Stock</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p class="table-note">Competitor columns reflect their public store listings as of December 2026. Mi Fitness requires a Xiaomi account with cloud sync enabled for Health Connect. MILES keeps your activity data on-device — only map tiles, routing requests, optional weather, and exports you trigger leave the phone.</p>
+      <p class="table-note">Google Fit is being retired. We're not. Your data will outlive its tracker.</p>
     </section>
 
     <section class="tech-stack" id="tech-stack">
@@ -351,21 +337,22 @@
         <li class="badge">Sensor &amp; Location APIs</li>
       </ul>
       <div class="architecture-note">
-        <p>MILES is written entirely in Kotlin: Compose for the UI, Room for local storage, Coroutines for async work, and native Android sensor and location APIs. The Wear OS companion is a <a href="https://github.com/anshlabs716/miles-wearos">separate project</a> that finds the phone app over the local network (UDP beacon + TCP), with no Google Play Services. Both apps are F-Droid eligible.</p>
+        <p>MILES is written entirely in Kotlin: Compose for the UI, Room for local storage, Coroutines for async work, and native Android sensor and location APIs. The Wear OS companion is a <a href="https://github.com/anshlabs716/miles-wearos">separate project</a> that finds the phone app over the local network (UDP beacon + TCP), with no Google Play Services. Both apps are F-Droid eligible. We compile, you install. That's the whole supply chain.</p>
       </div>
     </section>
 
     <section class="get-started" id="get-started">
       <div class="section-header">
         <h2>Get Started</h2>
-        <p class="section-caption">Download, install, start tracking — no account needed</p>
+        <p class="section-caption">Download and start tracking.</p>
       </div>
+      <p class="mission-lead">Three ways in. None of them ask for your email.</p>
       <div class="get-started-links">
         <a href="https://github.com/anshlabs716/miles/releases" class="btn btn-primary">Download Latest Release</a>
         <a href="https://f-droid.org/packages/com.anshlabs.miles/" class="btn btn-secondary">Install from F-Droid</a>
         <a href="https://github.com/anshlabs716/miles/blob/main/docs/building.md" class="btn btn-outline">Build from Source</a>
       </div>
-      <p class="build-note">Requires Android 8.0 (API 26) or newer · No Google Play Services required</p>
+      <p class="build-note">Requires Android 8.0 (API 26) or newer · No Google Play Services required. We're not that kind of app.</p>
     </section>
   </main>
 
@@ -380,7 +367,7 @@
         <a href="https://github.com/anshlabs716/miles/blob/main/CONTRIBUTING.md" class="footer-link">Contribute</a>
       </nav>
       <div class="footer-bottom">
-        <p>Made by <a href="https://github.com/anshlabs716">AnshLabs716</a>. Licensed under <a href="https://github.com/anshlabs716/miles/blob/main/LICENSE">GPLv3</a>.</p>
+        <p>Made by <a href="https://github.com/anshlabs716">AnshLabs716</a>. Licensed under <a href="https://github.com/anshlabs716/miles/blob/main/LICENSE">GPLv3</a>. You can read the source. You probably won't. It's fine.</p>
         <p>MILES v1.1.7 · Privacy-first activity tracking for Android</p>
       </div>
     </div>

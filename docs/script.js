@@ -1,11 +1,10 @@
-// MILES landing page — theme toggle, scroll reveal, screenshot carousel.
+// MILES landing page — theme toggle and screenshot carousel.
 // Vanilla JS, no dependencies. The initial theme is set by an inline script in <head>.
 
 (function () {
   'use strict';
 
   var root = document.documentElement;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Theme toggle ---------- */
   var toggle = document.querySelector('.theme-toggle');
@@ -44,24 +43,6 @@
   };
   if (lightQuery.addEventListener) lightQuery.addEventListener('change', onSystemChange);
   else if (lightQuery.addListener) lightQuery.addListener(onSystemChange);
-
-  /* ---------- Scroll reveal ---------- */
-  var sections = document.querySelectorAll('main section');
-  if ('IntersectionObserver' in window && !reduceMotion.matches) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-
-    sections.forEach(function (section) {
-      section.classList.add('reveal');
-      io.observe(section);
-    });
-  }
 })();
 
 /* ---------- Screenshot carousel ---------- */
@@ -80,9 +61,6 @@
 
   var total = slides.length;
   var current = 0;
-  var timer = null;
-  var AUTO_MS = 5000;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function goTo(index, opts) {
     opts = opts || {};
@@ -108,21 +86,11 @@
     });
   }
 
-  /* Autoplay: off for reduced-motion users, paused on hover, focus, touch and hidden tabs */
-  function stop() {
-    if (timer) { clearInterval(timer); timer = null; }
-  }
-  function start() {
-    stop();
-    if (reduceMotion.matches || document.hidden) return;
-    timer = setInterval(function () { goTo(current + 1); }, AUTO_MS);
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); start(); });
-  if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); start(); });
+  if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
 
   dots.forEach(function (dot, i) {
-    dot.addEventListener('click', function () { goTo(i); start(); });
+    dot.addEventListener('click', function () { goTo(i); });
   });
 
   // Arrow keys move between dots (tabs pattern)
@@ -136,15 +104,14 @@
       if (next === null) return;
       e.preventDefault();
       goTo(next, { focusDot: true });
-      start();
     });
   }
 
   // Arrow keys on the carousel itself, only while it has focus (never hijacks page scrolling)
   carousel.addEventListener('keydown', function (e) {
     if (e.target !== carousel && !carousel.contains(e.target)) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); start(); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); start(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current + 1); }
   });
 
   /* Swipe (pointer events: touch, pen and mouse drag) */
@@ -157,7 +124,6 @@
     tracking = true;
     startX = e.clientX;
     startY = e.clientY;
-    stop();
   });
 
   function endSwipe(e) {
@@ -169,24 +135,10 @@
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       goTo(dx < 0 ? current + 1 : current - 1);
     }
-    start();
   }
 
   carousel.addEventListener('pointerup', endSwipe);
-  carousel.addEventListener('pointercancel', function () { tracking = false; start(); });
-
-  // Pause on hover / keyboard focus
-  carousel.addEventListener('mouseenter', stop);
-  carousel.addEventListener('mouseleave', start);
-  carousel.addEventListener('focusin', stop);
-  carousel.addEventListener('focusout', function (e) {
-    if (!carousel.contains(e.relatedTarget)) start();
-  });
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop(); else start();
-  });
+  carousel.addEventListener('pointercancel', function () { tracking = false; });
 
   goTo(0);
-  start();
 })();
