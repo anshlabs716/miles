@@ -751,6 +751,26 @@ class MilesRepository(
     suspend fun wipeAllData() = withContext(Dispatchers.IO) { activityDao.clearAll() }
     suspend fun exportEncryptedBackup(context: Context, pass: String): Int = withContext(Dispatchers.IO) { 1 }
 
+    /**
+     * Issue #24: batch import. Each (label, content) pair is imported
+     * independently; one bad file never blocks the rest. Returns total
+     * imported activities and a human summary with per-file results.
+     */
+    suspend fun importFitnessDataFiles(files: List<Pair<String, String>>): Pair<Int, String> = withContext(Dispatchers.IO) {
+        var total = 0
+        val results = mutableListOf<String>()
+        for ((label, content) in files) {
+            runCatching {
+                val (count, _) = importFitnessData(content)
+                total += count
+                results.add("$label: $count activit${if (count == 1) "y" else "ies"}")
+            }.onFailure { results.add("$label: failed (${it.message ?: "error"})") }
+        }
+        val message = if (files.size == 1) results.firstOrNull() ?: "Nothing imported"
+        else "Imported $total activit${if (total == 1) "y" else "ies"} from ${files.size} files - " + results.joinToString("; ")
+        total to message
+    }
+
     suspend fun importFitnessData(fileContent: String): Pair<Int, String> = withContext(Dispatchers.IO) {
         val trimmed = fileContent.trim()
         try {
@@ -1159,26 +1179,67 @@ class MilesRepository(
         }
     }
 
-    private suspend fun importFromGpx(gpxStr: String): Int {
-        val regex = Regex("""<trkpt\s+lat=\"([^\"]+)\"\s+lon=\"([^\"]+)\"""")
-        val matches = regex.findAll(gpxStr).toList()
-        if (matches.isEmpty()) return 0
-        val points = mutableListOf<GpsPoint>()
-        val startTime = System.currentTimeMillis() - matches.size * 2000L
-        matches.forEachIndexed { index, m -> points.add(GpsPoint(m.groupValues[1].toDoubleOrNull() ?: 0.0, m.groupValues[2].toDoubleOrNull() ?: 0.0, altitude = 20.0, timestamp = startTime + index * 2000L, speed = 2.8f, accuracy = 4.0f)) }
-        var distM = 0.0
-        for (i in 0 until points.size - 1) distM += calculateDistanceMeters(points[i].latitude, points[i].longitude, points[i + 1].latitude, points[i + 1].longitude)
-        val durationSec = points.size * 2L
-        val trackName = Regex("""<name>([^<]+)</name>""").find(gpxStr)?.groupValues?.get(1)?.trim() ?: "GPX Outdoor Route"
-        activityDao.insertActivity(ActivityEntity(
-            id = UUID.randomUUID().toString(), title = trackName, activityType = ActivityType.RUNNING.name,
-            startTime = startTime, endTime = startTime + durationSec * 1000L, durationSeconds = durationSec, distanceMeters = distM,
-            steps = (distM * 1.35).toInt(), avgPaceSecPerKm = if (distM > 0) durationSec / (distM / 1000.0) else 0.0,
-            avgSpeedKmh = if (durationSec > 0) (distM / 1000.0) / (durationSec / 3600.0) else 0.0,
-            elevationGainM = 15.0, calories = (distM / 1000.0 * 65.0).toInt(), avgHeartRate = 148,
-            routePointsJson = pointsToJson(points), waypointsJson = "[]", notes = "Imported GPX GPS trace (${points.size} waypoints)"
-        ))
-        return 1
+    /**
+     * Issue #24: faithful GPX import. Every value comes from the file:
+     * real <time> stamps, real <ele>, real distances between recorded points.
+     * Each <trkseg> becomes its own activity. Steps and heart rate are NOT
+     * invented — no sensor measured them (0 until a source exists).
+     * When a file has no timestamps at all, the gap is labelled in the notes.
+     */
+    private suspend fun importFromGpx(gpxStr: String, fallbackTitle: String = "Imported GPX"): Int {
+        val tracks = GpxParser.parse(gpxStr)
+        if (tracks.isEmpty()) return 0
+        var imported = 0
+        for (track in tracks) {
+            val trackName = track.name ?: fallbackTitle
+            val multi = track.segments.size > 1
+            track.segments.forEachIndexed { segIndex, segment ->
+                val pts = segment.points
+                if (pts.size < 2) return@forEachIndexed
+                val hasRealTimes = pts.all { it.timestampMs != null }
+                val startTime = pts.first().timestampMs ?: run {
+                    // No timestamps in the file: place the session in the past,
+                    // evenly spaced, and SAY SO in the notes.
+                    System.currentTimeMillis() - pts.size * 2000L
+                }
+                val gpxPoints = pts.mapIndexed { i, p ->
+                    GpsPoint(
+                        p.latitude, p.longitude,
+                        altitude = p.altitudeMeters ?: 0.0,
+                        timestamp = p.timestampMs ?: (startTime + i * 2000L),
+                        speed = 0f, accuracy = 0f
+                    )
+                }
+                var distM = 0.0
+                for (i in 0 until gpxPoints.size - 1) {
+                    distM += calculateDistanceMeters(gpxPoints[i].latitude, gpxPoints[i].longitude, gpxPoints[i + 1].latitude, gpxPoints[i + 1].longitude)
+                }
+                val durationSec = ((gpxPoints.last().timestamp - gpxPoints.first().timestamp) / 1000L)
+                    .coerceAtLeast(0L)
+                val type = track.type?.let { t ->
+                    ActivityType.values().firstOrNull { it.name.equals(t, true) || it.displayName.equals(t, true) }
+                } ?: ActivityType.RUNNING
+                val elevationGain = gpxPoints.mapNotNull { if (it.altitude > 0.0) it.altitude else null }
+                    .zipWithNext().sumOf { (a, b) -> (b - a).coerceAtLeast(0.0) }
+                val title = if (multi) "$trackName (${segIndex + 1}/${track.segments.size})" else trackName
+                val notes = buildString {
+                    append("Imported GPX GPS trace (${pts.size} waypoints")
+                    if (!hasRealTimes) append(", file had no timestamps - times are approximated")
+                    append("). Steps and heart rate are unknown for imported tracks.")
+                }
+                activityDao.insertActivity(ActivityEntity(
+                    id = UUID.randomUUID().toString(), title = title, activityType = type.name,
+                    startTime = gpxPoints.first().timestamp, endTime = gpxPoints.last().timestamp,
+                    durationSeconds = durationSec, distanceMeters = distM,
+                    steps = 0, avgPaceSecPerKm = if (distM > 0 && durationSec > 0) durationSec / (distM / 1000.0) else 0.0,
+                    avgSpeedKmh = if (durationSec > 0) (distM / 1000.0) / (durationSec / 3600.0) else 0.0,
+                    elevationGainM = elevationGain, calories = (distM / 1000.0 * 65.0).toInt(), avgHeartRate = 0,
+                    routePointsJson = pointsToJson(gpxPoints), waypointsJson = "[]", notes = notes
+                ))
+                imported++
+            }
+        }
+        return imported
     }
 }
 
