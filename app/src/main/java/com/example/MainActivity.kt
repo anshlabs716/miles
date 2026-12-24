@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
             val userPrefs by preferences.userPreferences.collectAsState()
             val activities by repository.activities.collectAsState(initial = emptyList())
             val liveStats by smartEngine.liveStats.collectAsState()
-            LaunchedEffect(userPrefs) { smartEngine.applyTargetAlertPreferences(userPrefs) }
+            LaunchedEffect(userPrefs) { smartEngine.applyTargetAlertPreferences(userPrefs); smartEngine.applyAudioCoachPreferences(userPrefs) }
             val powerManager = remember { getSystemService(Context.POWER_SERVICE) as? PowerManager }
             // Shown once unless the user hasn't granted the exemption yet; "Not Now" is persisted
             // so the dialog doesn't come back on every cold start and rotation.
