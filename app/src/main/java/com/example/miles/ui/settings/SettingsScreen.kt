@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Info
@@ -172,6 +173,10 @@ fun SettingsScreen(
     var maxHrInput by remember(userPrefs.maxHeartRateBpm) { mutableStateOf(userPrefs.maxHeartRateBpm.toString()) }
     var restingHrInput by remember(userPrefs.restingHeartRateBpm) { mutableStateOf(userPrefs.restingHeartRateBpm.toString()) }
     var lthrInput by remember(userPrefs.lactateThresholdHrBpm) { mutableStateOf(userPrefs.lactateThresholdHrBpm.toString()) }
+    // Issue #20: daily goals were not editable anywhere in the UI
+    var calGoalInput by remember(userPrefs.dailyCaloriesGoal) { mutableStateOf(userPrefs.dailyCaloriesGoal.toString()) }
+    var stepGoalInput by remember(userPrefs.dailyStepGoal) { mutableStateOf(userPrefs.dailyStepGoal.toString()) }
+    var activeGoalInput by remember(userPrefs.dailyActiveMinutesGoal) { mutableStateOf(userPrefs.dailyActiveMinutesGoal.toString()) }
 
     // Haptics helper
     val vibrator = remember {
@@ -503,6 +508,79 @@ fun SettingsScreen(
                                     Text("Rerun Setup", fontSize = 11.sp)
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            // DAILY GOALS (issue #20)
+            if (shouldShow(SettingsCategory.ATHLETE, "goals", "steps", "calories", "active minutes", "daily")) {
+                item {
+                    LiquidGlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Flag, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "DAILY GOALS",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = stepGoalInput,
+                                    onValueChange = {
+                                        stepGoalInput = it
+                                        it.toIntOrNull()?.let { v ->
+                                            preferences.setDailyStepGoal(v)
+                                            com.example.miles.widget.MilesWidgetSyncReceiver.syncWidgetsNow(context)
+                                        }
+                                    },
+                                    label = { Text("Steps") },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true
+                                )
+                                OutlinedTextField(
+                                    value = calGoalInput,
+                                    onValueChange = {
+                                        calGoalInput = it
+                                        it.toIntOrNull()?.let { v ->
+                                            preferences.setDailyCaloriesGoal(v)
+                                            com.example.miles.widget.MilesWidgetSyncReceiver.syncWidgetsNow(context)
+                                        }
+                                    },
+                                    label = { Text("Calories") },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true
+                                )
+                                OutlinedTextField(
+                                    value = activeGoalInput,
+                                    onValueChange = {
+                                        activeGoalInput = it
+                                        it.toIntOrNull()?.let { v ->
+                                            preferences.setDailyActiveMinutesGoal(v)
+                                            com.example.miles.widget.MilesWidgetSyncReceiver.syncWidgetsNow(context)
+                                        }
+                                    },
+                                    label = { Text("Active min") },
+                                    modifier = Modifier.weight(1f),
+                                    singleLine = true
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Steps 1,000–100,000 · Calories 100–10,000 · Active minutes 5–600. Rings widget refreshes automatically.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }

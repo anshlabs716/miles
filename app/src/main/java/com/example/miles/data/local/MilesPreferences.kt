@@ -677,6 +677,19 @@ class MilesPreferences(context: Context) {
         _userPreferences.value = _userPreferences.value.copy(dailyCaloriesGoal = clamped)
     }
 
+    /** Issue #20: goals were previously settable only by the widget defaults — no UI existed. */
+    fun setDailyStepGoal(steps: Int) {
+        val clamped = steps.coerceIn(1000, 100000)
+        prefs.edit().putInt("daily_step_goal", clamped).apply()
+        _userPreferences.value = _userPreferences.value.copy(dailyStepGoal = clamped)
+    }
+
+    fun setDailyActiveMinutesGoal(minutes: Int) {
+        val clamped = minutes.coerceIn(5, 600)
+        prefs.edit().putInt("daily_active_min_goal", clamped).apply()
+        _userPreferences.value = _userPreferences.value.copy(dailyActiveMinutesGoal = clamped)
+    }
+
     fun setMaxLazyDaysPerWeek(maxDays: Int) {
         val clamped = maxDays.coerceIn(2, 3)
         prefs.edit().putInt("max_lazy_days", clamped).apply()
