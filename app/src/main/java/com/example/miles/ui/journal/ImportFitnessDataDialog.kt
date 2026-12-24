@@ -60,10 +60,6 @@ fun ImportFitnessDataDialog(
     var isImporting by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
-    fun processContent(content: String) {
-        processFiles(listOf("pasted content" to content))
-    }
-
     /** Issue #24: batch import — every selected file is processed independently. */
     fun processFiles(files: List<Pair<String, String>>) {
         val usable = files.filter { it.second.isNotBlank() }
@@ -82,6 +78,10 @@ fun ImportFitnessDataDialog(
                 onDismiss()
             }
         }
+    }
+
+    fun processContent(content: String) {
+        processFiles(listOf("pasted content" to content))
     }
 
     val filePicker = rememberLauncherForActivityResult(
