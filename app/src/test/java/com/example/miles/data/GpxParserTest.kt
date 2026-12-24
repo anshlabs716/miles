@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 /**
  * Issue #24: the parser must report exactly what the file says — nothing
@@ -41,9 +42,9 @@ class GpxParserTest {
     @Test
     fun `real timestamps and elevations survive`() {
         val p = GpxParser.parse(gpx)[0].segments[0].points
-        assertEquals(1735027200000L, p[0].timestampMs) // 2026-12-24T08:00:00Z
+        assertEquals(Instant.parse("2026-12-24T08:00:00Z").toEpochMilli(), p[0].timestampMs)
         assertEquals(40.0, p[0].altitudeMeters!!, 0.0001)
-        assertNull(p[0].timestampMs?.let { null })
+        assertEquals(41.5, p[1].altitudeMeters!!, 0.0001)
     }
 
     @Test
