@@ -60,14 +60,16 @@ fun ImportFitnessDataDialog(
     var isImporting by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
-    fun processContent(content: String) {
-        if (content.isBlank()) {
+    /** Issue #24: batch import — every selected file is processed independently. */
+    fun processFiles(files: List<Pair<String, String>>) {
+        val usable = files.filter { it.second.isNotBlank() }
+        if (usable.isEmpty()) {
             Toast.makeText(context, "No data to import", Toast.LENGTH_SHORT).show()
             return
         }
         isImporting = true
         scope.launch {
-            val (count, message) = repository.importFitnessData(content)
+            val (count, message) = repository.importFitnessDataFiles(usable)
             isImporting = false
             statusMessage = message
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -78,16 +80,26 @@ fun ImportFitnessDataDialog(
         }
     }
 
+    fun processContent(content: String) {
+        processFiles(listOf("pasted content" to content))
+    }
+
     val filePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        if (uri != null) {
+        contract = ActivityResultContracts.OpenMultipleDocuments()
+    ) { uris: List<Uri> ->
+        if (uris.isNotEmpty()) {
             try {
-                val stream = context.contentResolver.openInputStream(uri)
-                val content = stream?.bufferedReader()?.use { it.readText() } ?: ""
-                processContent(content)
+                val files = uris.mapNotNull { uri ->
+                    runCatching {
+                        val label = uri.lastPathSegment ?: "file"
+                        val content = context.contentResolver.openInputStream(uri)
+                            ?.bufferedReader()?.use { it.readText() } ?: ""
+                        label to content
+                    }.getOrNull()
+                }
+                processFiles(files)
             } catch (e: Exception) {
-                Toast.makeText(context, "Failed to read file: ${e.message}", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Failed to read files: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -132,7 +144,7 @@ fun ImportFitnessDataDialog(
                 } else {
                     // Pick file button
                     FilledTonalButton(
-                        onClick = { filePicker.launch("*/*") },
+                        onClick = { filePicker.launch(arrayOf("*/*")) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
