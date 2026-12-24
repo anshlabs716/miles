@@ -53,6 +53,8 @@ class PedometerManager(
     private var lastCounterValue = -1f
     private var todayDate = currentDate()
     private var lastMagnitude = 9.81
+    // Issue #21: real movement accumulated since the last active-minute credit.
+    private var pendingMovementSteps = 0
     private var emaGravity = 9.81
     private var lastStepTimeMs = 0L
     private var wavePeakDetected = false
@@ -66,6 +68,21 @@ class PedometerManager(
 
     private fun currentDate(): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+
+    /**
+     * Issue #21: accumulates real measured movement and only marks the minute
+     * active once the ~500 ft (152.4 m) floor is crossed. Small shuffles no
+     * longer register as active minutes.
+     */
+    private fun registerMovement(steps: Int) {
+        if (steps <= 0) return
+        pendingMovementSteps += steps
+        val stride = ActiveMinutesPolicy.DEFAULT_STRIDE_M
+        if (!ActiveMinutesPolicy.shouldCredit(pendingMovementSteps, stride)) return
+        pendingMovementSteps -= ActiveMinutesPolicy.stepsConsumedPerCredit(stride)
+        prefs.edit().putInt(KEY_PENDING_MOVEMENT_STEPS, pendingMovementSteps.coerceAtLeast(0)).apply()
+        markActiveMinute()
+    }
 
     /** Marks the current minute as active when real step movement is detected. */
     private fun markActiveMinute() {
@@ -117,9 +134,12 @@ class PedometerManager(
                 .apply()
             _activeMinutesToday.value = 0
             lastActiveMinuteKey = null
+            pendingMovementSteps = 0
+            prefs.edit().putInt(KEY_PENDING_MOVEMENT_STEPS, 0).apply()
         } else {
             _activeMinutesToday.value = prefs.getInt(KEY_ACTIVE_MINUTES, 0).coerceAtLeast(0)
             lastActiveMinuteKey = prefs.getString(KEY_LAST_ACTIVE_MINUTE, null)
+            pendingMovementSteps = prefs.getInt(KEY_PENDING_MOVEMENT_STEPS, 0).coerceAtLeast(0)
         }
     }
 
@@ -223,7 +243,7 @@ class PedometerManager(
             Sensor.TYPE_STEP_COUNTER -> handleStepCounter(event.values.firstOrNull() ?: return)
             Sensor.TYPE_STEP_DETECTOR -> if ((event.values.firstOrNull() ?: 0f) >= 1f) {
                 persistSteps(_todaySteps.value + 1)
-                markActiveMinute()
+                registerMovement(1)
                 onStepDetected?.invoke(1)
             }
             Sensor.TYPE_ACCELEROMETER -> handleAccelerometer(event)
@@ -247,7 +267,7 @@ class PedometerManager(
         val delta = (totalSinceBoot - lastCounterValue).toInt().coerceAtLeast(0)
         if (delta > 0) {
             persistSteps(_todaySteps.value + delta)
-            markActiveMinute()
+            registerMovement(delta)
             onStepDetected?.invoke(delta)
         }
         lastCounterValue = totalSinceBoot
@@ -278,14 +298,14 @@ class PedometerManager(
                 lastStepTimeMs = now
                 wavePeakDetected = false
                 persistSteps(_todaySteps.value + 1)
-                markActiveMinute()
+                registerMovement(1)
                 onStepDetected?.invoke(1)
             } else if (now - lastStepTimeMs > 2000L) {
                 // First step after pause or rest
                 lastStepTimeMs = now
                 wavePeakDetected = false
                 persistSteps(_todaySteps.value + 1)
-                markActiveMinute()
+                registerMovement(1)
                 onStepDetected?.invoke(1)
             }
         }
@@ -315,5 +335,6 @@ class PedometerManager(
         private const val KEY_ACTIVE_DATE = "active_minutes_date"
         private const val KEY_ACTIVE_MINUTES = "active_minutes_today"
         private const val KEY_LAST_ACTIVE_MINUTE = "last_active_minute"
+        private const val KEY_PENDING_MOVEMENT_STEPS = "pending_movement_steps"
     }
 }
