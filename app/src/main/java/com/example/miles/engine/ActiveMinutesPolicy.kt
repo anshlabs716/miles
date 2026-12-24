@@ -19,7 +19,9 @@ object ActiveMinutesPolicy {
     /** True when accumulated real movement crosses the active-minutes floor. */
     fun shouldCredit(pendingSteps: Int, strideMeters: Double = DEFAULT_STRIDE_M,
                      thresholdMeters: Double = DISTANCE_THRESHOLD_M): Boolean =
-        stepsToMeters(pendingSteps, strideMeters) >= thresholdMeters
+        // Epsilon guards the floating-point edge: 200 * 0.762 == 152.39999...98,
+        // which must still count as having reached 152.4.
+        stepsToMeters(pendingSteps, strideMeters) + 1e-9 >= thresholdMeters
 
     /** Steps consumed when a credit is granted; the remainder keeps accumulating. */
     fun stepsConsumedPerCredit(strideMeters: Double = DEFAULT_STRIDE_M,
