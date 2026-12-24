@@ -39,7 +39,7 @@ class ActiveMinutesPolicyTest {
     @Test
     fun `consumption carries the remainder`() {
         val consumed = ActiveMinutesPolicy.stepsConsumedPerCredit()
-        assertEquals(200, consumed, 0)
+        assertEquals(200, consumed)
         // 250 steps -> one credit, 50 steps carry over toward the next one
         val after = 250 - consumed
         assertFalse(ActiveMinutesPolicy.shouldCredit(after))
