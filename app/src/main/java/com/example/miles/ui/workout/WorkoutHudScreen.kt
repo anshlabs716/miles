@@ -778,7 +778,7 @@ fun PrimaryHudPage(
                         )
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                text = "$pedometerSteps",
+                                text = "${liveStats.stepCount}",
                                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.tertiary
                             )
