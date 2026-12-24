@@ -20,9 +20,9 @@ class ActiveMinutesPolicyTest {
 
     @Test
     fun `crossing the 500 ft floor credits`() {
-        val stepsFor152m = (152.4 / ActiveMinutesPolicy.DEFAULT_STRIDE_M).toInt() // ~200 steps
-        assertTrue(ActiveMinutesPolicy.shouldCredit(stepsFor152m))
-        assertFalse(ActiveMinutesPolicy.shouldCredit(stepsFor152m - 1))
+        val stepsPerCredit = ActiveMinutesPolicy.stepsConsumedPerCredit()
+        assertTrue(ActiveMinutesPolicy.shouldCredit(stepsPerCredit))
+        assertFalse(ActiveMinutesPolicy.shouldCredit(stepsPerCredit - 1))
     }
 
     @Test
@@ -33,13 +33,13 @@ class ActiveMinutesPolicyTest {
     @Test
     fun `negative input clamps to zero`() {
         assertFalse(ActiveMinutesPolicy.shouldCredit(-50))
-        assertEquals(0.0, ActiveMinutesPolicy.stepsToMeters(-5))
+        assertEquals(0.0, ActiveMinutesPolicy.stepsToMeters(-5), 0.0001)
     }
 
     @Test
     fun `consumption carries the remainder`() {
         val consumed = ActiveMinutesPolicy.stepsConsumedPerCredit()
-        assertEquals(200, consumed)
+        assertEquals(200, consumed, 0)
         // 250 steps -> one credit, 50 steps carry over toward the next one
         val after = 250 - consumed
         assertFalse(ActiveMinutesPolicy.shouldCredit(after))
