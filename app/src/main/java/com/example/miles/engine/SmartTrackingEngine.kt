@@ -175,6 +175,11 @@ class SmartTrackingEngine(
     val targetAlertManager = WorkoutTargetAlertManager(context, navigationTts)
 
     /** Pushes the user's target-zone alert settings (pace / speed / HR) into the alert manager. */
+    /** Pushes the Coach (voice announcements) setting into the TTS gate. Issue #23. */
+    fun applyAudioCoachPreferences(prefs: com.example.miles.data.local.UserPreferences) {
+        navigationTts.applyCoachSettings(prefs.voiceAnnouncements, prefs.audioCueVolumePercent)
+    }
+
     fun applyTargetAlertPreferences(prefs: com.example.miles.data.local.UserPreferences) {
         targetAlertManager.config = targetAlertManager.config.withPreferences(prefs)
     }

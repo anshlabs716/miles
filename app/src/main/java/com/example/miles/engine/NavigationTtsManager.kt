@@ -16,6 +16,14 @@ class NavigationTtsManager(
 
     private var tts: TextToSpeech? = null
     private var isTtsReady: Boolean = false
+    @Volatile private var voiceAnnouncementsLive: Boolean? = null
+    @Volatile private var coachVolumePercentLive: Int = 100
+
+    /** Called when the user flips Coach settings mid-workout (MainActivity pushes prefs). */
+    fun applyCoachSettings(voiceAnnouncements: Boolean?, volumePercent: Int) {
+        voiceAnnouncementsLive = voiceAnnouncements
+        coachVolumePercentLive = volumePercent.coerceIn(0, 100)
+    }
     private var lastAnnouncementTimeMs: Long = 0L
     private var lastSpokenMessage: String = ""
 
@@ -43,7 +51,10 @@ class NavigationTtsManager(
     }
 
     fun speak(text: String, isHighPriority: Boolean = false) {
-        if (!isTtsReady || tts == null || text.isBlank()) return
+        if (!isTtsReady || tts == null) return
+        // Issue #23: the Coach setting must gate every spoken cue. Before this
+        // check, speak() ignored the "Voice Announcements" toggle entirely.
+        if (!CoachAudioPolicy.speakAllowed(voiceAnnouncementsLive, text)) return
 
         val now = System.currentTimeMillis()
         if (!isHighPriority && text == lastSpokenMessage && (now - lastAnnouncementTimeMs) < 6000L) {
@@ -55,7 +66,7 @@ class NavigationTtsManager(
 
         val queueMode = if (isHighPriority) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, CoachAudioPolicy.coachVolume(coachVolumePercentLive))
         }
         val utteranceId = "miles_nav_${System.currentTimeMillis()}"
 
@@ -109,4 +120,17 @@ class NavigationTtsManager(
             isTtsReady = false
         }
     }
+}
+
+/**
+ * Pure decision logic for coach/voice audio. Kept side-effect free so the
+ * gating behaviour is unit-testable without an Android TTS stack (issue #23).
+ */
+object CoachAudioPolicy {
+    /** Voice announcements are opt-in: null (not yet loaded) keeps legacy behaviour. */
+    fun speakAllowed(voiceAnnouncements: Boolean?, text: String): Boolean =
+        voiceAnnouncements != false && text.isNotBlank()
+
+    /** Maps the user's 0-100 volume preference to TTS engine volume (was hard-coded 1.0f). */
+    fun coachVolume(volumePercent: Int): Float = volumePercent.coerceIn(0, 100) / 100f
 }
