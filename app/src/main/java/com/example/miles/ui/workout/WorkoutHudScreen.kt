@@ -772,6 +772,21 @@ fun PrimaryHudPage(
 
                     Column {
                         Text(
+                            text = "STEPS",
+                            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                text = "$pedometerSteps",
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+                    }
+
+                    Column {
+                        Text(
                             text = "AVG PACE",
                             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant

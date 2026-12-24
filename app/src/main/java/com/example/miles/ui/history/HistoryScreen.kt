@@ -299,6 +299,7 @@ fun HistoryActivityItem(
                 StatColumn(label = "TIME", value = "${activity.durationSeconds / 60}m ${activity.durationSeconds % 60}s")
                 StatColumn(label = "AVG PACE", value = "${formatPaceSecPerKm(activity.avgPaceSecPerKm)}/km")
                 StatColumn(label = "ELEVATION", value = "+${activity.elevationGainM.toInt()} m")
+                StatColumn(label = "STEPS", value = "${activity.steps}")
             }
 
             if (activity.notes.isNotBlank()) {

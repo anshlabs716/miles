@@ -366,6 +366,7 @@ fun ActivityDetailScreen(
                         MetricDetailItem(label = "DISTANCE", value = "${unit.fromMeters(activity.distanceMeters).format(2)} ${unit.symbol}")
                         MetricDetailItem(label = "DURATION", value = "${activity.durationSeconds / 60}m ${activity.durationSeconds % 60}s")
                         MetricDetailItem(label = "AVG PACE", value = "${formatPaceSecPerKm(activity.avgPaceSecPerKm)}/km")
+                        MetricDetailItem(label = "STEPS", value = "${activity.steps}")
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
