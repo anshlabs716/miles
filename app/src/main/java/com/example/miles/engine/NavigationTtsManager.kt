@@ -54,7 +54,7 @@ class NavigationTtsManager(
         if (!isTtsReady || tts == null) return
         // Issue #23: the Coach setting must gate every spoken cue. Before this
         // check, speak() ignored the "Voice Announcements" toggle entirely.
-        if (!CoachAudioPolicy.speakAllowed(voiceAnnouncementsLive ?: preferences?.voiceAnnouncements, text)) return
+        if (!CoachAudioPolicy.speakAllowed(voiceAnnouncementsLive, text)) return
 
         val now = System.currentTimeMillis()
         if (!isHighPriority && text == lastSpokenMessage && (now - lastAnnouncementTimeMs) < 6000L) {
@@ -66,7 +66,7 @@ class NavigationTtsManager(
 
         val queueMode = if (isHighPriority) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, CoachAudioPolicy.coachVolume(coachVolumePercentLive.takeIf { voiceAnnouncementsLive != null } ?: (preferences?.audioCueVolumePercent ?: 100)))
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, CoachAudioPolicy.coachVolume(coachVolumePercentLive))
         }
         val utteranceId = "miles_nav_${System.currentTimeMillis()}"
 
