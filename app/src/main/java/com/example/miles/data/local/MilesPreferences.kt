@@ -100,6 +100,8 @@ data class UserPreferences(
     val unit: DistanceUnit = DistanceUnit.METRIC,
     val gamificationEnabled: Boolean = true,
     val voiceAnnouncements: Boolean = false,
+    val chibikaUnlocked: Boolean = false,
+    val chibikaPetVisible: Boolean = true,
     val autoPause: Boolean = true,
     val liveActivities: Boolean = true,
     val smartDnd: Boolean = false,
@@ -317,6 +319,8 @@ class MilesPreferences(context: Context) {
             unit = unit,
             gamificationEnabled = prefBoolean("gamification", true),
             voiceAnnouncements = prefBoolean("voice_announcements", false),
+            chibikaUnlocked = prefBoolean("chibika_unlocked", false),
+            chibikaPetVisible = prefBoolean("chibika_pet_visible", true),
             autoPause = prefBoolean("auto_pause", true),
             liveActivities = prefBoolean("live_activities", true),
             smartDnd = prefBoolean("smart_dnd", false),
@@ -700,6 +704,24 @@ class MilesPreferences(context: Context) {
         val clamped = maxDays.coerceIn(2, 3)
         prefs.edit().putInt("max_lazy_days", clamped).apply()
         _userPreferences.value = _userPreferences.value.copy(maxLazyDaysPerWeek = clamped)
+    }
+
+    // Easter egg: "nothing here 👁" -> 7 taps -> chibika becomes a pet (hardcoded name).
+    fun chibikaTaps(): Int = prefs.getInt("chibika_taps", 0)
+    fun registerChibikaTap(): Int {
+        val next = (prefs.getInt("chibika_taps", 0) + 1).coerceAtMost(7)
+        prefs.edit().putInt("chibika_taps", next).apply()
+        return next
+    }
+    fun chibikaUnlocked(): Boolean = prefs.getBoolean("chibika_unlocked", false)
+    fun unlockChibika() {
+        prefs.edit().putBoolean("chibika_unlocked", true).putInt("chibika_taps", 7).apply()
+        _userPreferences.value = _userPreferences.value.copy(chibikaUnlocked = true)
+    }
+    fun chibikaPetVisible(): Boolean = prefs.getBoolean("chibika_pet_visible", true)
+    fun setChibikaPetVisible(visible: Boolean) {
+        prefs.edit().putBoolean("chibika_pet_visible", visible).apply()
+        _userPreferences.value = _userPreferences.value.copy(chibikaPetVisible = visible)
     }
 
     fun setPet(type: PetType, name: String? = null) {

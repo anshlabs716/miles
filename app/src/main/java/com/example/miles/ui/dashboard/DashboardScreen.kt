@@ -188,6 +188,8 @@ fun DashboardScreen(
     var hideCalories by remember { mutableStateOf(false) }
     var hideSteps by remember { mutableStateOf(false) }
     var hideActiveTime by remember { mutableStateOf(false) }
+    val chibikaUnlocked = userPreferences.chibikaUnlocked
+    val chibikaVisible = userPreferences.chibikaPetVisible
     // Dashboard layout: visibility + size per card, persisted (survives restarts).
     var cardStates by remember {
         mutableStateOf(com.example.miles.ui.dashboard.DashboardLayout.deserialize(preferences?.loadDashboardLayout()))
@@ -725,6 +727,16 @@ onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.exa
                 }
             } else {
                 items(activities.take(3)) { activity -> CleanActivityCard(activity, isMetric) { onSelectActivity(activity) } }
+            }
+        }
+
+        // chibika pet companion (easter egg) — tap to hide
+        if (chibikaUnlocked && chibikaVisible && preferences != null) {
+            item {
+                com.example.miles.ui.pet.ChibikaPet(
+                    modifier = Modifier.fillMaxWidth(),
+                    onHide = { preferences.setChibikaPetVisible(false) }
+                )
             }
         }
 
