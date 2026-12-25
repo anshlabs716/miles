@@ -654,8 +654,6 @@ fun DashboardScreen(
                 }
                         }
             com.example.miles.ui.dashboard.DashboardCardId.RECORDS -> {
-            val fastest = activities.filter { it.avgPaceSecPerKm > 60.0 }.minByOrNull { it.avgPaceSecPerKm }
-            val longest = activities.maxByOrNull { it.distanceMeters }
 
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
