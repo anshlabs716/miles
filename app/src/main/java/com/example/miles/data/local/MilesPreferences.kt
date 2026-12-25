@@ -677,6 +677,12 @@ class MilesPreferences(context: Context) {
         _userPreferences.value = _userPreferences.value.copy(dailyCaloriesGoal = clamped)
     }
 
+    // Dashboard layout persistence (card order / visibility / size)
+    fun loadDashboardLayout(): String = prefs.getString("dashboard_layout", "") ?: ""
+    fun saveDashboardLayout(value: String) {
+        prefs.edit().putString("dashboard_layout", value).apply()
+    }
+
     /** Issue #20: goals were previously settable only by the widget defaults — no UI existed. */
     fun setDailyStepGoal(steps: Int) {
         val clamped = steps.coerceIn(1000, 100000)
