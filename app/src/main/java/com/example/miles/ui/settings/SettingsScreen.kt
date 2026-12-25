@@ -147,6 +147,9 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val userPrefs by preferences.userPreferences.collectAsState()
+    // Easter egg: "nothing here 👁" — 7 taps unlock the chibika pet.
+    var chibikaTaps by remember { mutableStateOf(preferences.chibikaTaps()) }
+    var chibikaUnlocked by remember { mutableStateOf(preferences.chibikaUnlocked()) }
     val privacyZones by repository.privacyZones.collectAsState(initial = emptyList())
     val trashActivities by repository.trashActivities.collectAsState(initial = emptyList())
 
@@ -836,6 +839,21 @@ fun SettingsScreen(
                         onOpenTools = onOpenTools
                     )
                 }
+            }
+
+            // "nothing here 👁" — 7 taps unlock chibika (easter egg, bottom of Settings)
+            item {
+                com.example.miles.ui.pet.ChibikaEggButton(
+                    unlocked = chibikaUnlocked,
+                    onTap = {
+                        val taps = preferences.registerChibikaTap()
+                        chibikaTaps = taps
+                        if (com.example.miles.ui.pet.chibikaUnlockedAfterTap(taps) && !chibikaUnlocked) {
+                            preferences.unlockChibika()
+                            chibikaUnlocked = true
+                        }
+                    }
+                )
             }
 
             item {

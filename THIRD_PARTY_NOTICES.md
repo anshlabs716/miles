@@ -20,3 +20,7 @@ legal advice.
 - If a dependency is listed incorrectly, please open an issue so it can be
   corrected.
 - This project's own license is stated in the repository `LICENSE` file.
+
+## Chibika companion art
+
+- `app/src/main/assets/chibika.webp` — chibi fan art of Monika from *Doki Doki Literature Club* (© Team Salvato). Included as a hidden easter-egg decoration; DDLC is a trademark of Team Salvato.
