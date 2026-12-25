@@ -185,20 +185,18 @@ fun DashboardScreen(
 
     // Dashboard Customization Local State
     var showCustomizeDialog by remember { mutableStateOf(false) }
+    var cardActivityRings by remember { mutableStateOf(true) }
+    var cardQuickSports by remember { mutableStateOf(true) }
+    var cardWeather by remember { mutableStateOf(true) }
+    var cardTelemetry by remember { mutableStateOf(true) }
+    var cardStreaks by remember { mutableStateOf(true) }
+    var cardPersonalRecords by remember { mutableStateOf(true) }
+    var cardPet by remember { mutableStateOf(true) }
+    var cardRecentWorkouts by remember { mutableStateOf(true) }
     var hideCalories by remember { mutableStateOf(false) }
     var hideSteps by remember { mutableStateOf(false) }
     var hideActiveTime by remember { mutableStateOf(false) }
-
-    // Dashboard layout: card order + visibility + size, persisted (survives restarts).
-    var cards by remember {
-        mutableStateOf(
-            com.example.miles.ui.dashboard.DashboardLayout.deserialize(preferences?.loadDashboardLayout())
-        )
-    }
-    fun commitCards(new: List<com.example.miles.ui.dashboard.DashboardCardState>) {
-        cards = new
-        preferences?.saveDashboardLayout(com.example.miles.ui.dashboard.DashboardLayout.serialize(new))
-    }
+    var layoutMode by remember { mutableStateOf("STANDARD") } // STANDARD, COMPACT, EXPANDED
 
     val todayStart = rememberTodayStartTimestamp()
     val todayActivities = activities.filter { it.startTime >= todayStart }
@@ -274,7 +272,7 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(if (layoutMode == "COMPACT") 10.dp else 16.dp)
     ) {
         // 1. TOP HEADER & STUDIO SHORTCUT
         item {
@@ -327,7 +325,7 @@ fun DashboardScreen(
                             }
                             ?: if (onlineWeatherEnabled) "Weather --" else "Weather off",
                         tint = Color(0xFFFFB300),
-                        onClick = { commitCards(cards.map { if (it.id == com.example.miles.ui.dashboard.DashboardCardId.WEATHER) it.copy(visible = !it.visible) else it }) }
+                        onClick = { cardWeather = !cardWeather }
                     )
                 }
                 // Battery Chip
@@ -432,54 +430,9 @@ fun DashboardScreen(
             }
         }
 
-        
-
-        
-
-        
-
-        
-
-        
-
-        
-
-        
-
-        // 12. MEDIA / MUSIC CONTROLLER
-        mediaTrack?.let { track ->
+        // 5. TODAY'S ACTIVITY RINGS CARD
+        if (cardActivityRings) {
             item {
-                LiquidGlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.MusicNote, "Music", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(track.title, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text("${track.artist} • ${track.appName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                            }
-                        }
-                        IconButton(onClick = { mediaIntegration.togglePlayPause() }) { Icon(if (track.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, "Play/Pause") }
-                    }
-                }
-            }
-        }
-
-        
-
-        // Configurable dashboard: order / visibility / size come from the persisted layout.
-        val visibleCards = cards.filter { it.visible }
-        items(visibleCards.size, key = { visibleCards[it].id.ordinal }) { idx ->
-            val cardState = visibleCards[idx]
-            val verticalPad = when (cardState.size) {
-                com.example.miles.ui.dashboard.DashboardCardSize.COMPACT -> 0.dp
-                com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED -> 10.dp
-                else -> 4.dp
-            }
-            Box(Modifier.padding(vertical = verticalPad)) {
-                when (cardState.id) {
-            com.example.miles.ui.dashboard.DashboardCardId.RINGS -> {
-
                 LiquidGlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("TODAY'S ACTIVITY", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
@@ -507,9 +460,12 @@ fun DashboardScreen(
                         }
                     }
                 }
-                        }
-            com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS -> {
+            }
+        }
 
+        // 6. QUICK START SPORTS
+        if (cardQuickSports) {
+            item {
                 Column {
                     Text("Quick Start Workout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                     Spacer(Modifier.height(10.dp))
@@ -526,9 +482,12 @@ fun DashboardScreen(
                         }
                     }
                 }
-                        }
-            com.example.miles.ui.dashboard.DashboardCardId.WEATHER -> {
+            }
+        }
 
+        // 7. WEATHER & ENVIRONMENTAL CONDITIONS CARD
+        if (cardWeather) {
+            item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -592,9 +551,12 @@ fun DashboardScreen(
                         }
                     }
                 }
-                        }
-            com.example.miles.ui.dashboard.DashboardCardId.STREAKS -> {
+            }
+        }
 
+        // 8. DAILY GOALS & STREAKS CARD
+        if (cardStreaks) {
+            item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -652,9 +614,14 @@ fun DashboardScreen(
                         )
                     }
                 }
-                        }
-            com.example.miles.ui.dashboard.DashboardCardId.RECORDS -> {
+            }
+        }
 
+        // 9. PERSONAL RECORDS HIGHLIGHT CARD
+        if (cardPersonalRecords && activities.isNotEmpty()) {
+            val fastest = activities.filter { it.avgPaceSecPerKm > 60.0 }.minByOrNull { it.avgPaceSecPerKm }
+            val longest = activities.maxByOrNull { it.distanceMeters }
+            item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -675,9 +642,12 @@ fun DashboardScreen(
                         }
                     }
                 }
-                        }
-            com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY -> {
+            }
+        }
 
+        // 10. REAL-TIME HARDWARE TELEMETRY CARD
+        if (cardTelemetry) {
+            item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -698,83 +668,113 @@ fun DashboardScreen(
                         }
                     }
                 }
+            }
+        }
+
+        // 11. FITNESS PET COMPANION
+        if (cardPet && preferences != null) {
+            item { FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal) }
+        }
+
+        // 12. MEDIA / MUSIC CONTROLLER
+        mediaTrack?.let { track ->
+            item {
+                LiquidGlassPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(14.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.MusicNote, "Music", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(track.title, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text("${track.artist} • ${track.appName}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            }
                         }
-            com.example.miles.ui.dashboard.DashboardCardId.PET -> {
- FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal)             }
-            com.example.miles.ui.dashboard.DashboardCardId.RECENT -> {
- Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))             }
+                        IconButton(onClick = { mediaIntegration.togglePlayPause() }) { Icon(if (track.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow, "Play/Pause") }
+                    }
                 }
+            }
+        }
+
+        // 13. RECENT WORKOUTS
+        if (cardRecentWorkouts) {
+            item { Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
+            if (activities.isEmpty()) {
+                item {
+                    LiquidGlassCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.AutoMirrored.Filled.DirectionsRun, null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(14.dp))
+                            Text("Ready for your first workout?", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Spacer(Modifier.height(6.dp))
+                            Text("Tap an activity above to start tracking. Your route and activity data are saved locally.", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            } else {
+                items(activities.take(3)) { activity -> CleanActivityCard(activity, isMetric) { onSelectActivity(activity) } }
             }
         }
 
         item { Spacer(Modifier.height(24.dp)) }
     }
 
-    // DASHBOARD CUSTOMIZATION MODAL (order / size / visibility — persisted)
+    // DASHBOARD CUSTOMIZATION MODAL
     if (showCustomizeDialog) {
         AlertDialog(
             onDismissRequest = { showCustomizeDialog = false },
-            title = { Text("Customize Dashboard", fontWeight = FontWeight.Bold) },
+            title = { Text("Dashboard Customization", fontWeight = FontWeight.Bold) },
             text = {
                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
                     item {
-                        Text("Size: S/M/L · arrows reorder · switch to hide", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(10.dp))
-                        Text("CARDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                        Text("LAYOUT DENSITY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = layoutMode == "STANDARD", onClick = { layoutMode = "STANDARD" }, label = { Text("Standard") })
+                            FilterChip(selected = layoutMode == "COMPACT", onClick = { layoutMode = "COMPACT" }, label = { Text("Compact") })
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Text("VISIBLE CARDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(8.dp))
                     }
-                    items(cards.size) { i ->
-                        val card = cards[i]
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    com.example.miles.ui.dashboard.DashboardLayout.label(card.id),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (card.visible) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    if (card.visible) card.size.name.lowercase().replaceFirstChar { it.uppercase() } else "Hidden",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            TextButton(
-                                onClick = {
-                                    val next = when (card.size) {
-                                        com.example.miles.ui.dashboard.DashboardCardSize.COMPACT -> com.example.miles.ui.dashboard.DashboardCardSize.STANDARD
-                                        com.example.miles.ui.dashboard.DashboardCardSize.STANDARD -> com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED
-                                        else -> com.example.miles.ui.dashboard.DashboardCardSize.COMPACT
-                                    }
-                                    commitCards(cards.map { if (it.id == card.id) it.copy(size = next) else it })
-                                },
-                                enabled = card.visible
-                            ) { Text(card.size.name.take(1), fontSize = 11.sp) }
-                            TextButton(onClick = { commitCards(com.example.miles.ui.dashboard.DashboardLayout.move(cards, card.id, up = true)) }, enabled = card.visible) { Text("↑", fontSize = 12.sp) }
-                            TextButton(onClick = { commitCards(com.example.miles.ui.dashboard.DashboardLayout.move(cards, card.id, up = false)) }, enabled = card.visible) { Text("↓", fontSize = 12.sp) }
-                            Switch(checked = card.visible, onCheckedChange = { vis ->
-                                commitCards(cards.map { if (it.id == card.id) it.copy(visible = vis) else it })
-                            })
-                        }
-                    }
+                    item { CustomSwitchRow("Today's Activity Rings", cardActivityRings) { cardActivityRings = it } }
+                    item { CustomSwitchRow("Quick Sports Bar", cardQuickSports) { cardQuickSports = it } }
+                    item { CustomSwitchRow("Weather & Environmental Card", cardWeather) { cardWeather = it } }
+                    item { CustomSwitchRow("Daily Goals & Streaks", cardStreaks) { cardStreaks = it } }
+                    item { CustomSwitchRow("Personal Records", cardPersonalRecords) { cardPersonalRecords = it } }
+                    item { CustomSwitchRow("Hardware & Battery Telemetry", cardTelemetry) { cardTelemetry = it } }
+                    item { CustomSwitchRow("Fitness Pet Companion", cardPet) { cardPet = it } }
+                    item { CustomSwitchRow("Recent Workouts", cardRecentWorkouts) { cardRecentWorkouts = it } }
+
                     item {
                         Spacer(Modifier.height(14.dp))
-                        Text("METRIC PRIVACY (this session)", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                        Text("METRIC PRIVACY & VISIBILITY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(8.dp))
-                        CustomSwitchRow("Hide Calories", hideCalories) { hideCalories = it }
-                        CustomSwitchRow("Hide Steps", hideSteps) { hideSteps = it }
-                        CustomSwitchRow("Hide Active Minutes", hideActiveTime) { hideActiveTime = it }
                     }
+                    item { CustomSwitchRow("Hide Calories", hideCalories) { hideCalories = it } }
+                    item { CustomSwitchRow("Hide Steps", hideSteps) { hideSteps = it } }
+                    item { CustomSwitchRow("Hide Active Minutes", hideActiveTime) { hideActiveTime = it } }
                 }
             },
-            confirmButton = { Button(onClick = { showCustomizeDialog = false }) { Text("Done") } },
-            dismissButton = { TextButton(onClick = { commitCards(com.example.miles.ui.dashboard.DashboardLayout.default()) }) { Text("Reset to Defaults") } }
+            confirmButton = {
+                Button(onClick = { showCustomizeDialog = false }) { Text("Done") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    cardActivityRings = true
+                    cardQuickSports = true
+                    cardWeather = true
+                    cardTelemetry = true
+                    cardStreaks = true
+                    cardPersonalRecords = true
+                    cardPet = true
+                    cardRecentWorkouts = true
+                    hideCalories = false
+                    hideSteps = false
+                    hideActiveTime = false
+                    layoutMode = "STANDARD"
+                }) { Text("Reset to Defaults") }
+            }
         )
-    }
-}
-
     }
 }
 
