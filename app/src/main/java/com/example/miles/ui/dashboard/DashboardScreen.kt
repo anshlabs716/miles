@@ -746,6 +746,7 @@ FilterChip(
                                 selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.STANDARD,
                                 onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.STANDARD)) },
                                 label = { Text("Standard") })
+                            FilterChip(
                                 selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.COMPACT,
                                 onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.COMPACT)) },
                                 label = { Text("Compact") }),
