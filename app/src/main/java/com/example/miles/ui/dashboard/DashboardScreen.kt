@@ -185,18 +185,9 @@ fun DashboardScreen(
 
     // Dashboard Customization Local State
     var showCustomizeDialog by remember { mutableStateOf(false) }
-    var cardActivityRings by remember { mutableStateOf(true) }
-    var cardQuickSports by remember { mutableStateOf(true) }
-    var cardWeather by remember { mutableStateOf(true) }
-    var cardTelemetry by remember { mutableStateOf(true) }
-    var cardStreaks by remember { mutableStateOf(true) }
-    var cardPersonalRecords by remember { mutableStateOf(true) }
-    var cardPet by remember { mutableStateOf(true) }
-    var cardRecentWorkouts by remember { mutableStateOf(true) }
     var hideCalories by remember { mutableStateOf(false) }
     var hideSteps by remember { mutableStateOf(false) }
     var hideActiveTime by remember { mutableStateOf(false) }
-    var layoutMode by remember { mutableStateOf("STANDARD") } // STANDARD, COMPACT, EXPANDED
 
     val todayStart = rememberTodayStartTimestamp()
     val todayActivities = activities.filter { it.startTime >= todayStart }
@@ -272,7 +263,7 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(if (layoutMode == "COMPACT") 10.dp else 16.dp)
+verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. TOP HEADER & STUDIO SHORTCUT
         item {
@@ -325,7 +316,7 @@ fun DashboardScreen(
                             }
                             ?: if (onlineWeatherEnabled) "Weather --" else "Weather off",
                         tint = Color(0xFFFFB300),
-                        onClick = { cardWeather = !cardWeather }
+onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.WEATHER, !cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER), cardSize(com.example.miles.ui.dashboard.DashboardCardId.WEATHER))) }
                     )
                 }
                 // Battery Chip
@@ -431,10 +422,20 @@ fun DashboardScreen(
         }
 
         // 5. TODAY'S ACTIVITY RINGS CARD
-        if (cardActivityRings) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS)) {
             item {
                 LiquidGlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                            Modifier.fillMaxWidth().padding(
+                                vertical = when (cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS)) {
+                                    com.example.miles.ui.dashboard.DashboardCardSize.COMPACT -> 10.dp
+                                    com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED -> 28.dp
+                                    else -> 20.dp
+                                },
+                                horizontal = 18.dp
+                            ),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                         Text("TODAY'S ACTIVITY", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(16.dp))
                         GoogleFitActivityRings(
@@ -464,7 +465,7 @@ fun DashboardScreen(
         }
 
         // 6. QUICK START SPORTS
-        if (cardQuickSports) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS)) {
             item {
                 Column {
                     Text("Quick Start Workout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
@@ -486,7 +487,7 @@ fun DashboardScreen(
         }
 
         // 7. WEATHER & ENVIRONMENTAL CONDITIONS CARD
-        if (cardWeather) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER)) {
             item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -555,7 +556,7 @@ fun DashboardScreen(
         }
 
         // 8. DAILY GOALS & STREAKS CARD
-        if (cardStreaks) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.STREAKS)) {
             item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -618,7 +619,7 @@ fun DashboardScreen(
         }
 
         // 9. PERSONAL RECORDS HIGHLIGHT CARD
-        if (cardPersonalRecords && activities.isNotEmpty()) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECORDS) && activities.isNotEmpty()) {
             val fastest = activities.filter { it.avgPaceSecPerKm > 60.0 }.minByOrNull { it.avgPaceSecPerKm }
             val longest = activities.maxByOrNull { it.distanceMeters }
             item {
@@ -646,7 +647,7 @@ fun DashboardScreen(
         }
 
         // 10. REAL-TIME HARDWARE TELEMETRY CARD
-        if (cardTelemetry) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY)) {
             item {
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -672,7 +673,7 @@ fun DashboardScreen(
         }
 
         // 11. FITNESS PET COMPANION
-        if (cardPet && preferences != null) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET)) {
             item { FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal) }
         }
 
@@ -696,7 +697,7 @@ fun DashboardScreen(
         }
 
         // 13. RECENT WORKOUTS
-        if (cardRecentWorkouts) {
+        if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECENT)) {
             item { Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
             if (activities.isEmpty()) {
                 item {
@@ -729,21 +730,31 @@ fun DashboardScreen(
                         Text("LAYOUT DENSITY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = layoutMode == "STANDARD", onClick = { layoutMode = "STANDARD" }, label = { Text("Standard") })
-                            FilterChip(selected = layoutMode == "COMPACT", onClick = { layoutMode = "COMPACT" }, label = { Text("Compact") })
+FilterChip(
+                                selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.STANDARD,
+                                onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.STANDARD)) },
+                                label = { Text("Standard") })
+FilterChip(
+                                selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.COMPACT,
+                                onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.COMPACT)) },
+                                label = { Text("Compact") }),
+                            FilterChip(
+                                selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED,
+                                onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED)) },
+                                label = { Text("Expanded") })
                         }
                         Spacer(Modifier.height(14.dp))
                         Text("VISIBLE CARDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(8.dp))
                     }
-                    item { CustomSwitchRow("Today's Activity Rings", cardActivityRings) { cardActivityRings = it } }
-                    item { CustomSwitchRow("Quick Sports Bar", cardQuickSports) { cardQuickSports = it } }
-                    item { CustomSwitchRow("Weather & Environmental Card", cardWeather) { cardWeather = it } }
-                    item { CustomSwitchRow("Daily Goals & Streaks", cardStreaks) { cardStreaks = it } }
-                    item { CustomSwitchRow("Personal Records", cardPersonalRecords) { cardPersonalRecords = it } }
-                    item { CustomSwitchRow("Hardware & Battery Telemetry", cardTelemetry) { cardTelemetry = it } }
-                    item { CustomSwitchRow("Fitness Pet Companion", cardPet) { cardPet = it } }
-                    item { CustomSwitchRow("Recent Workouts", cardRecentWorkouts) { cardRecentWorkouts = it } }
+                    item { CustomSwitchRow("Today's Activity Rings", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS) = it } }
+                    item { CustomSwitchRow("Quick Sports Bar", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS) = it } }
+                    item { CustomSwitchRow("Weather & Environmental Card", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER) = it } }
+                    item { CustomSwitchRow("Daily Goals & Streaks", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.STREAKS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.STREAKS) = it } }
+                    item { CustomSwitchRow("Personal Records", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECORDS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECORDS) = it } }
+                    item { CustomSwitchRow("Hardware & Battery Telemetry", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY) = it } }
+                    item { CustomSwitchRow("Fitness Pet Companion", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET) = it } }
+                    item { CustomSwitchRow("Recent Workouts", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECENT)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECENT) = it } }
 
                     item {
                         Spacer(Modifier.height(14.dp))
@@ -760,18 +771,11 @@ fun DashboardScreen(
             },
             dismissButton = {
                 TextButton(onClick = {
-                    cardActivityRings = true
-                    cardQuickSports = true
-                    cardWeather = true
-                    cardTelemetry = true
-                    cardStreaks = true
-                    cardPersonalRecords = true
-                    cardPet = true
-                    cardRecentWorkouts = true
                     hideCalories = false
                     hideSteps = false
                     hideActiveTime = false
-                    layoutMode = "STANDARD"
+                    preferences?.saveDashboardLayout(com.example.miles.ui.dashboard.DashboardLayout.serialize(com.example.miles.ui.dashboard.DashboardLayout.default()))
+preferences?.saveDashboardLayout(com.example.miles.ui.dashboard.DashboardLayout.serialize(com.example.miles.ui.dashboard.DashboardLayout.default()))
                 }) { Text("Reset to Defaults") }
             }
         )
