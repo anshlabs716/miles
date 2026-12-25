@@ -185,18 +185,20 @@ fun DashboardScreen(
 
     // Dashboard Customization Local State
     var showCustomizeDialog by remember { mutableStateOf(false) }
-    var cardActivityRings by remember { mutableStateOf(true) }
-    var cardQuickSports by remember { mutableStateOf(true) }
-    var cardWeather by remember { mutableStateOf(true) }
-    var cardTelemetry by remember { mutableStateOf(true) }
-    var cardStreaks by remember { mutableStateOf(true) }
-    var cardPersonalRecords by remember { mutableStateOf(true) }
-    var cardPet by remember { mutableStateOf(true) }
-    var cardRecentWorkouts by remember { mutableStateOf(true) }
     var hideCalories by remember { mutableStateOf(false) }
     var hideSteps by remember { mutableStateOf(false) }
     var hideActiveTime by remember { mutableStateOf(false) }
-    var layoutMode by remember { mutableStateOf("STANDARD") } // STANDARD, COMPACT, EXPANDED
+
+    // Dashboard layout: card order + visibility + size, persisted (survives restarts).
+    var cards by remember {
+        mutableStateOf(
+            com.example.miles.ui.dashboard.DashboardLayout.deserialize(preferences?.loadDashboardLayout())
+        )
+    }
+    fun commitCards(new: List<com.example.miles.ui.dashboard.DashboardCardState>) {
+        cards = new
+        preferences?.saveDashboardLayout(com.example.miles.ui.dashboard.DashboardLayout.serialize(new))
+    }
 
     val todayStart = rememberTodayStartTimestamp()
     val todayActivities = activities.filter { it.startTime >= todayStart }
@@ -272,7 +274,7 @@ fun DashboardScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(if (layoutMode == "COMPACT") 10.dp else 16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. TOP HEADER & STUDIO SHORTCUT
         item {
@@ -325,7 +327,7 @@ fun DashboardScreen(
                             }
                             ?: if (onlineWeatherEnabled) "Weather --" else "Weather off",
                         tint = Color(0xFFFFB300),
-                        onClick = { cardWeather = !cardWeather }
+                        onClick = { commitCards(cards.map { if (it.id == com.example.miles.ui.dashboard.DashboardCardId.WEATHER) it.copy(visible = !it.visible) else it }) }
                     )
                 }
                 // Battery Chip
@@ -430,251 +432,10 @@ fun DashboardScreen(
             }
         }
 
-        // 5. TODAY'S ACTIVITY RINGS CARD
-        if (cardActivityRings) {
-            item {
-                LiquidGlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("TODAY'S ACTIVITY", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(16.dp))
-                        GoogleFitActivityRings(
-                            calories = if (hideCalories) 0 else totalCalories,
-                            calorieGoal = calorieGoal,
-                            activeMinutes = if (hideActiveTime) 0 else todayActiveMin,
-                            activeMinGoal = activeMinGoal,
-                            steps = if (hideSteps) 0 else todaySteps,
-                            stepGoal = stepGoal,
-                            heartRateBpm = currentBpm,
-                            hasHeartRateDevice = hasHeartRateDevice,
-                            isWatchConnected = isWatchConnected
-                        )
-                        Spacer(Modifier.height(20.dp))
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                            if (!hideCalories) MetricPill(Icons.Default.LocalFireDepartment, "$totalCalories", "kcal")
-                            if (!hideActiveTime) MetricPill(Icons.Default.Timer, "$todayActiveMin", if (activeMinutesAreEstimate) "min est" else "min")
-                            MetricPill(Icons.Default.Route, todayDistanceDisplay.format(2), unitLabel)
-                            if (hasHeartRateDevice) {
-                                val hrText = if (currentBpm != null && currentBpm!! > 0) "$currentBpm" else "--"
-                                MetricPill(Icons.Default.Favorite, hrText, "bpm")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 6. QUICK START SPORTS
-        if (cardQuickSports) {
-            item {
-                Column {
-                    Text("Quick Start Workout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                    Spacer(Modifier.height(10.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val sports = listOf(
-                            Triple(ActivityType.RUNNING, "Run", Icons.AutoMirrored.Filled.DirectionsRun),
-                            Triple(ActivityType.WALKING, "Walk", Icons.AutoMirrored.Filled.DirectionsWalk),
-                            Triple(ActivityType.CYCLING, "Ride", Icons.Default.DirectionsBike),
-                            Triple(ActivityType.HIKING, "Hike", Icons.Default.NordicWalking)
-                        )
-                        val primary = ActivityType.fromString(userPreferences.primarySport)
-                        items(sports.sortedByDescending { it.first == primary }) { (type, name, icon) ->
-                            FluidSportCard(name, icon, type == primary) { onStartActivity(type) }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 7. WEATHER & ENVIRONMENTAL CONDITIONS CARD
-        if (cardWeather) {
-            item {
-                LiquidGlassCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(weatherIcon, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(24.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Column {
-                                    Text("LOCAL WEATHER & CONDITIONS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                                    Text(
-                                        weather
-                                            ?.let { wt ->
-                                                listOfNotNull(
-                                                    wt.temperatureC?.let { "${it.roundToInt()}°C" },
-                                                    wt.condition
-                                                ).joinToString(" • ")
-                                            }
-                                            ?: if (onlineWeatherEnabled) {
-                                                "Weather unavailable — enable location & check connection"
-                                            } else {
-                                                "Online weather is off — enable it in Settings › Privacy"
-                                            },
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                            Column {
-                                Text("WIND", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(
-                                    weather?.let { wt ->
-                                        listOfNotNull(
-                                            wt.windSpeedKmh?.let { "${it.roundToInt()} km/h" },
-                                            wt.windDirection
-                                        ).joinToString(" ")
-                                    } ?: "--",
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
-                                )
-                            }
-                            Column {
-                                Text("HUMIDITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(weather?.humidityPct?.let { "$it%" } ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                            }
-                            Column {
-                                Text("UV INDEX", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(
-                                    weather?.let { wt ->
-                                        listOfNotNull(
-                                            wt.uvIndex?.let { "${it.roundToInt()}" },
-                                            wt.uvCategory
-                                        ).joinToString(" ")
-                                    } ?: "--",
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
-                                )
-                            }
-                            Column {
-                                Text("SUNSET", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(weather?.sunset ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 8. DAILY GOALS & STREAKS CARD
-        if (cardStreaks) {
-            item {
-                LiquidGlassCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("DAILY GOALS & STREAKS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                            }
-                            Text(
-                                "🔥 ${StreakCalculator.streakLabel(realStreak)}",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = Color(0xFFFF5722)
-                            )
-                        }
-                        Spacer(Modifier.height(12.dp))
-
-                        // Step Goal Progress
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                            Text("Steps: $todaySteps / $stepGoal", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
-                            Text("${((todaySteps.toFloat() / stepGoal) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { (todaySteps.toFloat() / stepGoal).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-
-                        Spacer(Modifier.height(10.dp))
-
-                        // Active Minutes Goal Progress
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                            Text("Active: $todayActiveMin / $activeMinGoal min", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
-                            Text("${((todayActiveMin.toFloat() / activeMinGoal) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { (todayActiveMin.toFloat() / activeMinGoal).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-
-                        Spacer(Modifier.height(10.dp))
-
-                        // Calorie Goal Progress
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                            Text("Calories: $totalCalories / $calorieGoal kcal", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
-                            Text("${((totalCalories.toFloat() / calorieGoal) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF5252))
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(
-                            progress = { (totalCalories.toFloat() / calorieGoal).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                            color = Color(0xFFFF5252)
-                        )
-                    }
-                }
-            }
-        }
 
         // 9. PERSONAL RECORDS HIGHLIGHT CARD
-        if (cardPersonalRecords && activities.isNotEmpty()) {
-            val fastest = activities.filter { it.avgPaceSecPerKm > 60.0 }.minByOrNull { it.avgPaceSecPerKm }
-            val longest = activities.maxByOrNull { it.distanceMeters }
-            item {
-                LiquidGlassCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("PERSONAL RECORDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                            Column {
-                                Text("LONGEST ACTIVITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(longest?.let { "${(it.distanceMeters / 1000.0).format(2)} km" } ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("FASTEST PACE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(fastest?.let { "${(it.avgPaceSecPerKm / 60.0).format(2)} min/km" } ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
-        // 10. REAL-TIME HARDWARE TELEMETRY CARD
-        if (cardTelemetry) {
-            item {
-                LiquidGlassCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.GpsFixed, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("DEVICE & SENSOR TELEMETRY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                            Column {
-                                Text("BATTERY LIFE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("$batteryPct% ${if (isCharging) "(Charging)" else "(Good)"}", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("LOCAL PRIVACY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("SQLite (100% Offline)", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF4CAF50))
-                            }
-                        }
-                    }
-                }
-            }
-        }
 
-        // 11. FITNESS PET COMPANION
-        if (cardPet && preferences != null) {
-            item { FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal) }
-        }
 
         // 12. MEDIA / MUSIC CONTROLLER
         mediaTrack?.let { track ->
@@ -695,88 +456,260 @@ fun DashboardScreen(
             }
         }
 
-        // 13. RECENT WORKOUTS
-        if (cardRecentWorkouts) {
-            item { Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
-            if (activities.isEmpty()) {
-                item {
-                    LiquidGlassCard(Modifier.fillMaxWidth()) {
-                        Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.AutoMirrored.Filled.DirectionsRun, null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-                            Spacer(Modifier.height(14.dp))
-                            Text("Ready for your first workout?", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                            Spacer(Modifier.height(6.dp))
-                            Text("Tap an activity above to start tracking. Your route and activity data are saved locally.", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Configurable dashboard: order / visibility / size come from the persisted layout.
+        val visibleCards = cards.filter { it.visible }
+        items(visibleCards.size, key = { visibleCards[it].id.ordinal }) { idx ->
+            val cardState = visibleCards[idx]
+            val verticalPad = when (cardState.size) {
+                com.example.miles.ui.dashboard.DashboardCardSize.COMPACT -> 0.dp
+                com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED -> 10.dp
+                else -> 4.dp
+            }
+            Box(Modifier.padding(vertical = verticalPad)) {
+                when (cardState.id) {
+            com.example.miles.ui.dashboard.DashboardCardId.RINGS -> {
+                    LiquidGlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("TODAY'S ACTIVITY", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                            Spacer(Modifier.height(16.dp))
+                            GoogleFitActivityRings(
+                                calories = if (hideCalories) 0 else totalCalories,
+                                calorieGoal = calorieGoal,
+                                activeMinutes = if (hideActiveTime) 0 else todayActiveMin,
+                                activeMinGoal = activeMinGoal,
+                                steps = if (hideSteps) 0 else todaySteps,
+                                stepGoal = stepGoal,
+                                heartRateBpm = currentBpm,
+                                hasHeartRateDevice = hasHeartRateDevice,
+                                isWatchConnected = isWatchConnected
+                            )
+                            Spacer(Modifier.height(20.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                                if (!hideCalories) MetricPill(Icons.Default.LocalFireDepartment, "$totalCalories", "kcal")
+                                if (!hideActiveTime) MetricPill(Icons.Default.Timer, "$todayActiveMin", if (activeMinutesAreEstimate) "min est" else "min")
+                                MetricPill(Icons.Default.Route, todayDistanceDisplay.format(2), unitLabel)
+                                if (hasHeartRateDevice) {
+                                    val hrText = if (currentBpm != null && currentBpm!! > 0) "$currentBpm" else "--"
+                                    MetricPill(Icons.Default.Favorite, hrText, "bpm")
+                                }
+                            }
                         }
                     }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS -> {
+                    Column {
+                        Text("Quick Start Workout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                        Spacer(Modifier.height(10.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            val sports = listOf(
+                                Triple(ActivityType.RUNNING, "Run", Icons.AutoMirrored.Filled.DirectionsRun),
+                                Triple(ActivityType.WALKING, "Walk", Icons.AutoMirrored.Filled.DirectionsWalk),
+                                Triple(ActivityType.CYCLING, "Ride", Icons.Default.DirectionsBike),
+                                Triple(ActivityType.HIKING, "Hike", Icons.Default.NordicWalking)
+                            )
+                            val primary = ActivityType.fromString(userPreferences.primarySport)
+                            items(sports.sortedByDescending { it.first == primary }) { (type, name, icon) ->
+                                FluidSportCard(name, icon, type == primary) { onStartActivity(type) }
+                            }
+                        }
+                    }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.WEATHER -> {
+                    LiquidGlassCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(weatherIcon, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(24.dp))
+                                    Spacer(Modifier.width(10.dp))
+                                    Column {
+                                        Text("LOCAL WEATHER & CONDITIONS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                                        Text(
+                                            weather
+                                                ?.let { wt ->
+                                                    listOfNotNull(
+                                                        wt.temperatureC?.let { "${it.roundToInt()}°C" },
+                                                        wt.condition
+                                                    ).joinToString(" • ")
+                                                }
+                                                ?: if (onlineWeatherEnabled) {
+                                                    "Weather unavailable — enable location & check connection"
+                                                } else {
+                                                    "Online weather is off — enable it in Settings › Privacy"
+                                                },
+                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                                Column {
+                                    Text("WIND", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        weather?.let { wt ->
+                                            listOfNotNull(
+                                                wt.windSpeedKmh?.let { "${it.roundToInt()} km/h" },
+                                                wt.windDirection
+                                            ).joinToString(" ")
+                                        } ?: "--",
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                                    )
+                                }
+                                Column {
+                                    Text("HUMIDITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(weather?.humidityPct?.let { "$it%" } ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+                                }
+                                Column {
+                                    Text("UV INDEX", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(
+                                        weather?.let { wt ->
+                                            listOfNotNull(
+                                                wt.uvIndex?.let { "${it.roundToInt()}" },
+                                                wt.uvCategory
+                                            ).joinToString(" ")
+                                        } ?: "--",
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                                    )
+                                }
+                                Column {
+                                    Text("SUNSET", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(weather?.sunset ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+                                }
+                            }
+                        }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.STREAKS -> {
+                    LiquidGlassCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = Color(0xFFFFB300), modifier = Modifier.size(22.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("DAILY GOALS & STREAKS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                                }
+                                Text(
+                                    "🔥 ${StreakCalculator.streakLabel(realStreak)}",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = Color(0xFFFF5722)
+                                )
+                            }
+                            Spacer(Modifier.height(12.dp))
+
+                            // Step Goal Progress
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                                Text("Steps: $todaySteps / $stepGoal", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
+                                Text("${((todaySteps.toFloat() / stepGoal) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { (todaySteps.toFloat() / stepGoal).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            Spacer(Modifier.height(10.dp))
+
+                            // Active Minutes Goal Progress
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                                Text("Active: $todayActiveMin / $activeMinGoal min", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
+                                Text("${((todayActiveMin.toFloat() / activeMinGoal) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { (todayActiveMin.toFloat() / activeMinGoal).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            Spacer(Modifier.height(10.dp))
+
+                            // Calorie Goal Progress
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                                Text("Calories: $totalCalories / $calorieGoal kcal", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold))
+                                Text("${((totalCalories.toFloat() / calorieGoal) * 100).toInt()}%", style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF5252))
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            LinearProgressIndicator(
+                                progress = { (totalCalories.toFloat() / calorieGoal).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                                color = Color(0xFFFF5252)
+                            )
+                        }
+                    }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.RECORDS -> {
+                val fastest = activities.filter { it.avgPaceSecPerKm > 60.0 }.minByOrNull { it.avgPaceSecPerKm }
+                val longest = activities.maxByOrNull { it.distanceMeters }
+                    LiquidGlassCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("PERSONAL RECORDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                                Column {
+                                    Text("LONGEST ACTIVITY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(longest?.let { "${(it.distanceMeters / 1000.0).format(2)} km" } ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("FASTEST PACE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(fastest?.let { "${(it.avgPaceSecPerKm / 60.0).format(2)} min/km" } ?: "--", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                                }
+                            }
+                        }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY -> {
+                    LiquidGlassCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.GpsFixed, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("DEVICE & SENSOR TELEMETRY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                                Column {
+                                    Text("BATTERY LIFE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("$batteryPct% ${if (isCharging) "(Charging)" else "(Good)"}", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold))
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("LOCAL PRIVACY", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("SQLite (100% Offline)", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF4CAF50))
+                                }
+                            }
+                        }
+                    }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.PET -> {
+    preferences?.let { prefs -> FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal) }
+            }
+            com.example.miles.ui.dashboard.DashboardCardId.RECENT -> {
+    Column {
+                    Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                    Spacer(Modifier.height(8.dp))
+                    if (activities.isEmpty()) {
+                        LiquidGlassCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.AutoMirrored.Filled.DirectionsRun, null, modifier = Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                                Spacer(Modifier.height(14.dp))
+                                Text("Ready for your first workout?", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                                Spacer(Modifier.height(6.dp))
+                                Text("Tap an activity above to start tracking. Your route and activity data are saved locally.", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    } else {
+                        activities.take(3).forEach { activity -> CleanActivityCard(activity, isMetric) { onSelectActivity(activity) } }
+                    }
                 }
-            } else {
-                items(activities.take(3)) { activity -> CleanActivityCard(activity, isMetric) { onSelectActivity(activity) } }
+            }
+                }
             }
         }
 
         item { Spacer(Modifier.height(24.dp)) }
     }
-
-    // DASHBOARD CUSTOMIZATION MODAL
-    if (showCustomizeDialog) {
-        AlertDialog(
-            onDismissRequest = { showCustomizeDialog = false },
-            title = { Text("Dashboard Customization", fontWeight = FontWeight.Bold) },
-            text = {
-                LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                    item {
-                        Text("LAYOUT DENSITY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = layoutMode == "STANDARD", onClick = { layoutMode = "STANDARD" }, label = { Text("Standard") })
-                            FilterChip(selected = layoutMode == "COMPACT", onClick = { layoutMode = "COMPACT" }, label = { Text("Compact") })
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text("VISIBLE CARDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    item { CustomSwitchRow("Today's Activity Rings", cardActivityRings) { cardActivityRings = it } }
-                    item { CustomSwitchRow("Quick Sports Bar", cardQuickSports) { cardQuickSports = it } }
-                    item { CustomSwitchRow("Weather & Environmental Card", cardWeather) { cardWeather = it } }
-                    item { CustomSwitchRow("Daily Goals & Streaks", cardStreaks) { cardStreaks = it } }
-                    item { CustomSwitchRow("Personal Records", cardPersonalRecords) { cardPersonalRecords = it } }
-                    item { CustomSwitchRow("Hardware & Battery Telemetry", cardTelemetry) { cardTelemetry = it } }
-                    item { CustomSwitchRow("Fitness Pet Companion", cardPet) { cardPet = it } }
-                    item { CustomSwitchRow("Recent Workouts", cardRecentWorkouts) { cardRecentWorkouts = it } }
-
-                    item {
-                        Spacer(Modifier.height(14.dp))
-                        Text("METRIC PRIVACY & VISIBILITY", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    item { CustomSwitchRow("Hide Calories", hideCalories) { hideCalories = it } }
-                    item { CustomSwitchRow("Hide Steps", hideSteps) { hideSteps = it } }
-                    item { CustomSwitchRow("Hide Active Minutes", hideActiveTime) { hideActiveTime = it } }
-                }
-            },
-            confirmButton = {
-                Button(onClick = { showCustomizeDialog = false }) { Text("Done") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    cardActivityRings = true
-                    cardQuickSports = true
-                    cardWeather = true
-                    cardTelemetry = true
-                    cardStreaks = true
-                    cardPersonalRecords = true
-                    cardPet = true
-                    cardRecentWorkouts = true
-                    hideCalories = false
-                    hideSteps = false
-                    hideActiveTime = false
-                    layoutMode = "STANDARD"
-                }) { Text("Reset to Defaults") }
-            }
-        )
-    }
-}
 
 @Composable
 private fun StatusChip(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit = {}) {
