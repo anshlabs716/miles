@@ -829,6 +829,22 @@ fun SettingsScreen(
                 }
             }
 
+            // UPDATE CHECKER (opt-in)
+            if (shouldShow(SettingsCategory.ABOUT, "update", "check for updates", "github")) {
+                item {
+                    LiquidGlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            SettingRow(
+                                title = "Check for updates",
+                                subtitle = "Opt-in. Once a day, checks GitHub for a newer release and links to it. Never downloads or installs anything.",
+                                checked = userPrefs.updateCheckEnabled,
+                                onCheckedChange = { preferences.setUpdateCheckEnabled(it) }
+                            )
+                        }
+                    }
+                }
+            }
+
             // 11. ABOUT & FOSS
             if (shouldShow(SettingsCategory.ABOUT, "about", "foss", "version", "license", "open source", "changelog", "credits", "github")) {
                 item {

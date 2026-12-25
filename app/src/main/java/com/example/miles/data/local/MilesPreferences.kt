@@ -101,6 +101,7 @@ data class UserPreferences(
     val gamificationEnabled: Boolean = true,
     val voiceAnnouncements: Boolean = false,
     val chibikaUnlocked: Boolean = false,
+    val updateCheckEnabled: Boolean = false,
     val chibikaPetVisible: Boolean = true,
     val autoPause: Boolean = true,
     val liveActivities: Boolean = true,
@@ -320,6 +321,7 @@ class MilesPreferences(context: Context) {
             gamificationEnabled = prefBoolean("gamification", true),
             voiceAnnouncements = prefBoolean("voice_announcements", false),
             chibikaUnlocked = prefBoolean("chibika_unlocked", false),
+            updateCheckEnabled = prefBoolean("update_check_enabled", false),
             chibikaPetVisible = prefBoolean("chibika_pet_visible", true),
             autoPause = prefBoolean("auto_pause", true),
             liveActivities = prefBoolean("live_activities", true),
@@ -704,6 +706,20 @@ class MilesPreferences(context: Context) {
         val clamped = maxDays.coerceIn(2, 3)
         prefs.edit().putInt("max_lazy_days", clamped).apply()
         _userPreferences.value = _userPreferences.value.copy(maxLazyDaysPerWeek = clamped)
+    }
+
+    // Update checker (opt-in, default OFF): only links to GitHub Releases.
+    fun updateCheckEnabled(): Boolean = prefs.getBoolean("update_check_enabled", false)
+    fun setUpdateCheckEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("update_check_enabled", enabled).apply()
+        _userPreferences.value = _userPreferences.value.copy(updateCheckEnabled = enabled)
+    }
+    fun lastUpdateCheckMs(): Long = prefs.getLong("last_update_check_ms", 0L)
+    fun setLastUpdateCheckMs(ms: Long) { prefs.edit().putLong("last_update_check_ms", ms).apply() }
+    fun pendingUpdateTag(): String? = prefs.getString("pending_update_tag", null)
+    fun setPendingUpdateTag(tag: String?) {
+        if (tag == null) prefs.edit().remove("pending_update_tag").apply()
+        else prefs.edit().putString("pending_update_tag", tag).apply()
     }
 
     // Easter egg: "nothing here 👁" -> 7 taps -> chibika becomes a pet (hardcoded name).

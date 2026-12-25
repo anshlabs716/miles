@@ -63,6 +63,7 @@ import com.example.miles.engine.MediaIntegration
 import com.example.miles.engine.MoveReminderManager
 import com.example.miles.engine.PedometerManager
 import com.example.miles.engine.SmartTrackingEngine
+import com.example.BuildConfig
 import com.example.miles.engine.TrackingForegroundService
 import com.example.miles.health.HealthConnectConnectionState
 import com.example.miles.health.HealthConnectAvailability
@@ -130,6 +131,21 @@ class MainActivity : ComponentActivity() {
             val activities by repository.activities.collectAsState(initial = emptyList())
             val liveStats by smartEngine.liveStats.collectAsState()
             LaunchedEffect(userPrefs) { smartEngine.applyTargetAlertPreferences(userPrefs); smartEngine.applyAudioCoachPreferences(userPrefs) }
+            // Update check: opt-in, throttled to 24h, links-only (never installs).
+            LaunchedEffect(userPrefs.updateCheckEnabled) {
+                if (!userPrefs.updateCheckEnabled) return@LaunchedEffect
+                val now = System.currentTimeMillis()
+                if (now - preferences.lastUpdateCheckMs() < 24 * 60 * 60 * 1000L) return@LaunchedEffect
+                preferences.setLastUpdateCheckMs(now)
+                val info = com.example.miles.engine.UpdateChecker.fetchLatestRelease()
+                if (info != null && com.example.miles.engine.UpdateChecker.shouldShowUpdate(
+                        latestVersionCode = parseVersionCodeFromTag(info.tagName),
+                        currentVersionCode = BuildConfig.VERSION_CODE
+                    )
+                ) {
+                    preferences.setPendingUpdateTag(info.tagName)
+                }
+            }
             val powerManager = remember { getSystemService(Context.POWER_SERVICE) as? PowerManager }
             // Shown once unless the user hasn't granted the exemption yet; "Not Now" is persisted
             // so the dialog doesn't come back on every cold start and rotation.

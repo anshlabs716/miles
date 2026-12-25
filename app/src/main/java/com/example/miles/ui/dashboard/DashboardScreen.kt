@@ -279,6 +279,17 @@ fun DashboardScreen(
             .padding(horizontal = 18.dp),
 verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // 0. UPDATE BANNER (opt-in update checker; links to GitHub Releases only)
+        val pendingUpdateTag = userPreferences.pendingUpdateTag
+        if (!pendingUpdateTag.isNullOrEmpty()) {
+            item {
+                com.example.miles.ui.dashboard.UpdateBanner(
+                    tag = pendingUpdateTag,
+                    onDismiss = { preferences?.setPendingUpdateTag(null) }
+                )
+            }
+        }
+
         // 1. TOP HEADER & STUDIO SHORTCUT
         item {
             Spacer(modifier = Modifier.height(8.dp))
