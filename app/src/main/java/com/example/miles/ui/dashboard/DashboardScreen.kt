@@ -749,7 +749,7 @@ FilterChip(
                             FilterChip(
                                 selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.COMPACT,
                                 onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.COMPACT)) },
-                                label = { Text("Compact") }),
+                                label = { Text("Compact") })
                             FilterChip(
                                 selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED,
                                 onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.EXPANDED)) },
@@ -759,14 +759,14 @@ FilterChip(
                         Text("VISIBLE CARDS", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(8.dp))
                     }
-                    item { CustomSwitchRow("Today's Activity Rings", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS) = it } }
-                    item { CustomSwitchRow("Quick Sports Bar", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS) = it } }
-                    item { CustomSwitchRow("Weather & Environmental Card", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER) = it } }
-                    item { CustomSwitchRow("Daily Goals & Streaks", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.STREAKS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.STREAKS) = it } }
-                    item { CustomSwitchRow("Personal Records", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECORDS)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECORDS) = it } }
-                    item { CustomSwitchRow("Hardware & Battery Telemetry", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY) = it } }
-                    item { CustomSwitchRow("Fitness Pet Companion", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET) = it } }
-                    item { CustomSwitchRow("Recent Workouts", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECENT)) { cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECENT) = it } }
+                    item { CustomSwitchRow("Today's Activity Rings", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS))) } }
+                    item { CustomSwitchRow("Quick Sports Bar", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS))) } }
+                    item { CustomSwitchRow("Weather & Environmental Card", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.WEATHER)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.WEATHER, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.WEATHER))) } }
+                    item { CustomSwitchRow("Daily Goals & Streaks", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.STREAKS)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.STREAKS, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.STREAKS))) } }
+                    item { CustomSwitchRow("Personal Records", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECORDS)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RECORDS, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.RECORDS))) } }
+                    item { CustomSwitchRow("Hardware & Battery Telemetry", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY))) } }
+                    item { CustomSwitchRow("Fitness Pet Companion", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.PET, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.PET))) } }
+                    item { CustomSwitchRow("Recent Workouts", cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RECENT)) { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RECENT, it, cardSize(com.example.miles.ui.dashboard.DashboardCardId.RECENT))) } }
 
                     item {
                         Spacer(Modifier.height(14.dp))
