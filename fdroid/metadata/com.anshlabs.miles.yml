@@ -21,6 +21,13 @@ RepoType: git
 Repo: https://github.com/anshlabs716/miles
 
 Builds:
+  - versionName: 1.1.7
+    versionCode: 14
+    commit: d12dfa9925097a17f1a4c7d0f0b9a7aa1a1b7914
+    subdir: app
+    gradle:
+      - yes
+
   - versionName: 1.1.6
     versionCode: 13
     commit: a46d81289814b1dd7078afc4a0958fddfe62764b
