@@ -704,13 +704,10 @@ fun DashboardScreen(
                     }
                 }
             }
-                }
-            }
 
         item { Spacer(Modifier.height(24.dp)) }
     }
 }
-    }
 
 @Composable
 private fun StatusChip(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit = {}) {
