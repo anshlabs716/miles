@@ -495,8 +495,6 @@ fun DashboardScreen(
                             }
                         }
                     }
-            }
-            com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS -> {
                     Column {
                         Text("Quick Start Workout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                         Spacer(Modifier.height(10.dp))
@@ -513,8 +511,6 @@ fun DashboardScreen(
                             }
                         }
                     }
-            }
-            com.example.miles.ui.dashboard.DashboardCardId.WEATHER -> {
                     LiquidGlassCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -578,7 +574,6 @@ fun DashboardScreen(
                             }
                         }
             }
-            com.example.miles.ui.dashboard.DashboardCardId.STREAKS -> {
                     LiquidGlassCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
                             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -636,8 +631,6 @@ fun DashboardScreen(
                             )
                         }
                     }
-            }
-            com.example.miles.ui.dashboard.DashboardCardId.RECORDS -> {
                 val fastest = activities.filter { it.avgPaceSecPerKm > 60.0 }.minByOrNull { it.avgPaceSecPerKm }
                 val longest = activities.maxByOrNull { it.distanceMeters }
                     LiquidGlassCard(Modifier.fillMaxWidth()) {
@@ -660,7 +653,6 @@ fun DashboardScreen(
                             }
                         }
             }
-            com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY -> {
                     LiquidGlassCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -681,11 +673,7 @@ fun DashboardScreen(
                             }
                         }
                     }
-            }
-            com.example.miles.ui.dashboard.DashboardCardId.PET -> {
     preferences?.let { prefs -> FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal) }
-            }
-            com.example.miles.ui.dashboard.DashboardCardId.RECENT -> {
     Column {
                     Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                     Spacer(Modifier.height(8.dp))
@@ -865,11 +853,8 @@ fun CleanActivityCard(activity: ActivityEntity, isMetric: Boolean, onClick: () -
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "View Details", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
 
 private fun rememberTodayStartTimestamp(): Long {
     val cal = Calendar.getInstance()
     cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
     return cal.timeInMillis
-}
