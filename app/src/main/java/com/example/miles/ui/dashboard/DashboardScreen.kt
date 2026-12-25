@@ -478,7 +478,7 @@ fun DashboardScreen(
             }
             Box(Modifier.padding(vertical = verticalPad)) {
                 when (cardState.id) {
-            "RINGS" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.RINGS -> {
 
                 LiquidGlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 20.dp, horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -508,7 +508,7 @@ fun DashboardScreen(
                     }
                 }
                         }
-            "QUICK_SPORTS" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.QUICK_SPORTS -> {
 
                 Column {
                     Text("Quick Start Workout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
@@ -527,7 +527,7 @@ fun DashboardScreen(
                     }
                 }
                         }
-            "WEATHER" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.WEATHER -> {
 
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -593,7 +593,7 @@ fun DashboardScreen(
                     }
                 }
                         }
-            "STREAKS" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.STREAKS -> {
 
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -653,7 +653,7 @@ fun DashboardScreen(
                     }
                 }
                         }
-            "RECORDS" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.RECORDS -> {
 
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -676,7 +676,7 @@ fun DashboardScreen(
                     }
                 }
                         }
-            "TELEMETRY" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.TELEMETRY -> {
 
                 LiquidGlassCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -699,9 +699,9 @@ fun DashboardScreen(
                     }
                 }
                         }
-            "PET" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.PET -> {
  FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal)             }
-            "RECENT" -> {
+            com.example.miles.ui.dashboard.DashboardCardId.RECENT -> {
  Text("Recent Workouts", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))             }
                 }
             }
