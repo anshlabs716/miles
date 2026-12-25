@@ -444,4 +444,6 @@ class MainActivity : ComponentActivity() {
         if (::locationTracker.isInitialized) locationTracker.stopTracking()
         if (::deviceHeartRate.isInitialized) deviceHeartRate.stop()
     }
+    private fun parseVersionCodeFromTag(tag: String): Int =
+        tag.removePrefix("v").split('.').firstOrNull()?.toIntOrNull() ?: 0
 }
