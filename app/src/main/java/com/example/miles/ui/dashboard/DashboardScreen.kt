@@ -686,7 +686,7 @@ onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.exa
 
         // 11. FITNESS PET COMPANION
         if (cardVisible(com.example.miles.ui.dashboard.DashboardCardId.PET)) {
-            item { FitnessPetCard(preferences, userPreferences, todaySteps, stepGoal) }
+            item { preferences?.let { prefs -> FitnessPetCard(prefs, userPreferences, todaySteps, stepGoal) } }
         }
 
         // 12. MEDIA / MUSIC CONTROLLER
@@ -746,7 +746,6 @@ FilterChip(
                                 selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.STANDARD,
                                 onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.STANDARD)) },
                                 label = { Text("Standard") })
-FilterChip(
                                 selected = cardSize(com.example.miles.ui.dashboard.DashboardCardId.RINGS) == com.example.miles.ui.dashboard.DashboardCardSize.COMPACT,
                                 onClick = { commitCard(com.example.miles.ui.dashboard.DashboardCardState(com.example.miles.ui.dashboard.DashboardCardId.RINGS, cardVisible(com.example.miles.ui.dashboard.DashboardCardId.RINGS), com.example.miles.ui.dashboard.DashboardCardSize.COMPACT)) },
                                 label = { Text("Compact") }),
