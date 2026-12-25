@@ -706,9 +706,10 @@ fun DashboardScreen(
             }
                 }
             }
-        }
 
         item { Spacer(Modifier.height(24.dp)) }
+    }
+}
     }
 
 @Composable
