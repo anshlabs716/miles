@@ -51,3 +51,7 @@ delete it — including deleting your history — at any time from inside the ap
 ## Contact
 
 Open an issue on the project's source repository for privacy questions.
+
+## Update check (opt-in)
+
+MILES can optionally check GitHub once a day for a newer release. This is **off by default**. When enabled it sends one anonymous HTTPS GET to `api.github.com` (no account, no identifiers, no telemetry) and, if a newer version exists, shows a banner. Tapping it opens the GitHub Releases page in your browser. MILES **never downloads or installs** anything on its own.
