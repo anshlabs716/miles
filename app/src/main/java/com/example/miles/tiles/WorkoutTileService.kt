@@ -6,7 +6,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.example.MainActivity
 import com.example.miles.data.model.ActivityType
-import com.example.miles.data.model.TrackingState
+import com.example.miles.engine.TrackingState
 import com.example.miles.engine.SmartTrackingEngine
 import com.example.miles.engine.TrackingForegroundService
 import kotlinx.coroutines.CoroutineScope
