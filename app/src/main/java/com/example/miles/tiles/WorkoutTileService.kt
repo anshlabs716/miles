@@ -61,7 +61,7 @@ class WorkoutTileService : TileService() {
             TrackingState.RECORDING -> engine.pauseTracking()
             TrackingState.PAUSED -> engine.resumeTracking()
             TrackingState.IDLE -> {
-                engine.startTracking(prefs.primarySportAsActivityType(), source = "Quick Settings tile")
+                engine.startTracking(prefs.primarySport.primarySportAsActivityType(), source = "Quick Settings tile")
                 TrackingForegroundService.start(this)
             }
         }
