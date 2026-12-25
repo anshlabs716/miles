@@ -188,6 +188,18 @@ fun DashboardScreen(
     var hideCalories by remember { mutableStateOf(false) }
     var hideSteps by remember { mutableStateOf(false) }
     var hideActiveTime by remember { mutableStateOf(false) }
+    // Dashboard layout: visibility + size per card, persisted (survives restarts).
+    var cardStates by remember {
+        mutableStateOf(com.example.miles.ui.dashboard.DashboardLayout.deserialize(preferences?.loadDashboardLayout()))
+    }
+    fun cardVisible(id: com.example.miles.ui.dashboard.DashboardCardId) =
+        cardStates.firstOrNull { it.id == id }?.visible ?: true
+    fun cardSize(id: com.example.miles.ui.dashboard.DashboardCardId) =
+        cardStates.firstOrNull { it.id == id }?.size ?: com.example.miles.ui.dashboard.DashboardCardSize.STANDARD
+    fun commitCard(state: com.example.miles.ui.dashboard.DashboardCardState) {
+        cardStates = cardStates.map { if (it.id == state.id) state else it }
+        preferences?.saveDashboardLayout(com.example.miles.ui.dashboard.DashboardLayout.serialize(cardStates))
+    }
 
     val todayStart = rememberTodayStartTimestamp()
     val todayActivities = activities.filter { it.startTime >= todayStart }
