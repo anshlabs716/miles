@@ -15,7 +15,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Generate CI signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore my-upload-key.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=MILES CI, OU=FOSS, O=anshlabs716"
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease --no-daemon 2>&1 | tee miles-build-${{ github.ref_name }}.log
+      - name: Sign APK
+        run: |
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort | tail -1)
+          $APKSIGNER sign --ks my-upload-key.jks --ks-key-alias upload --ks-pass pass:android --key-pass pass:android \
+            --out miles-${{ github.ref_name }}.apk app/build/outputs/apk/release/app-release.apk
+          $APKSIGNER verify miles-${{ github.ref_name }}.apk
+      - name: Checksum
+        run: sha256sum miles-${{ github.ref_name }}.apk > miles-${{ github.ref_name }}.sha256
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          files: |
+            miles-${{ github.ref_name }}.apk
+            miles-${{ github.ref_name }}.sha256
+            miles-build-${{ github.ref_name }}.log
