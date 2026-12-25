@@ -1,0 +1,5 @@
+• All 5 open issues fixed: goals editor, honest Active Minutes, steps everywhere, Coach-gated voice, batch GPX import
+• Quick Settings tile: start/pause from anywhere
+• Make the dashboard yours: resize and reorder cards
+• 👁 …nothing here. Keep tapping.
+• Optional update check that just links to GitHub Releases

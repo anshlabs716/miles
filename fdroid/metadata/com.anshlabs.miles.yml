@@ -30,5 +30,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.1.6
-CurrentVersionCode: 13
+CurrentVersion: 1.1.7
+CurrentVersionCode: 14

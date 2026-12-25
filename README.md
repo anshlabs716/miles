@@ -116,7 +116,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 | Area | Status |
 | --- | --- |
-| Android app | **1.1.6 released (versionCode 14)** |
+| Android app | **1.1.7 released (versionCode 14)** |
 | Step tracking | Implemented |
 | GPS tracking | Implemented |
 | BLE sensors | Foundation implemented |

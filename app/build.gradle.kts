@@ -14,8 +14,8 @@ android {
     applicationId = "com.anshlabs.miles"
     minSdk = 26
     targetSdk = 37
-    versionCode = 13
-    versionName = "1.1.6"
+    versionCode = 14
+    versionName = "1.1.7"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
   // Release signing is optional: distro builders (F-Droid) and fresh clones have
