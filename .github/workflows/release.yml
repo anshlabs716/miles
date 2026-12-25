@@ -31,7 +31,13 @@ jobs:
             -storepass android -keypass android \
             -dname "CN=MILES CI, OU=FOSS, O=anshlabs716"
       - name: Build release APK
-        run: gradle :app:assembleRelease --stacktrace 2>&1 | tee miles-build-${{ github.ref_name }}.log
+        env:
+          STORE_PASSWORD: android
+          KEY_PASSWORD: android
+          KEY_ALIAS: upload
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --stacktrace 2>&1 | tee miles-build-${{ github.ref_name }}.log
       - name: Sign APK
         run: |
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name apksigner | sort | tail -1)
