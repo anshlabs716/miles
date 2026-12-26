@@ -22,11 +22,11 @@ fun ChibikaEggButton(unlocked: Boolean, onTap: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         OutlinedButton(onClick = onTap) {
-            Text("nothing here 👁", style = MaterialTheme.typography.labelMedium)
+            Text("👁", style = MaterialTheme.typography.titleMedium)
         }
         if (unlocked) {
             Text(
-                "👁 chibika is on your dashboard.",
+                "chibika is on your dashboard.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
