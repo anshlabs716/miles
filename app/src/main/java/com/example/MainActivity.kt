@@ -109,6 +109,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.miles.engine.CrashJournal.install(this)
         enableEdgeToEdge()
         database = MilesDatabase.getInstance(this)
         repository = MilesRepository(database.activityDao(), database.savedRouteDao(), database.privacyZoneDao(), database.goalDao())
