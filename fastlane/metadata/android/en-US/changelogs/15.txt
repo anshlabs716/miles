@@ -1,0 +1,4 @@
+• Fixes the dashboard crash when scrolling to the bottom
+• Release builds no longer minified for stability
+• Crash journal: readable traces if anything goes wrong
+• All the 1.1.7 goodness: 5 issues fixed, QS tile, customizable dashboard, 👁, update check

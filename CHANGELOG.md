@@ -2,6 +2,12 @@
 
 All notable changes to MILES are recorded here.
 
+## [1.1.8] - 2026-12-29
+
+### Fixed
+- Dashboard crash when scrolling to the bottom (release builds no longer minified)
+- Crash journal: readable traces at Android/data/com.example.miles/files/crash/ if anything goes wrong
+
 ## [1.1.7] - 2026-12-25
 
 ### Fixed
