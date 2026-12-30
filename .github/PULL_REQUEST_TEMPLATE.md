@@ -20,7 +20,7 @@
 
 ## Checklist
 
-- [ ] I have read [CONTRIBUTING.md](../CONTRIBUTING.md)
+- [ ] I have read [README.md](../README.md)
 - [ ] The build passes
 - [ ] Documentation has been updated if behavior changed
 - [ ] `CHANGELOG.md` has been updated if user-facing behavior changed
