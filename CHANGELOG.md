@@ -2,20 +2,6 @@
 
 All notable changes to MILES are recorded here.
 
-## [1.1.8] - 2026-12-29
-
-### Fixed
-- Dashboard crash when scrolling to the bottom (release builds no longer minified)
-- Crash journal: readable traces at Android/data/com.example.miles/files/crash/ if anything goes wrong
-
-## [1.1.7] - 2026-12-25
-
-### Fixed
-- Voice announcements now respect the Coach setting (#23) — and use your configured volume
-- Active Minutes require ~500 ft of real measured movement (#21)
-- Steps are shown in history, activity details and the live HUD (#22)
-- GPX imports are faithful: real timestamps/elevation, no invented heart rate; each segment imports separately; batch multi-file import (#24)
-
 ### Added
 - Daily Goals editor in Settings (steps / calories / active minutes) (#20)
 - Quick Settings workout tile — start/pause from anywhere
