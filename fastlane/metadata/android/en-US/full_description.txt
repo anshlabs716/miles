@@ -6,4 +6,4 @@ No ads. No accounts. No analytics. No Google Play Services. Your data stays your
 
 OpenStreetMap-powered, offline-friendly, and exportable to GPX, CSV and JSON.
 
-**Touch grass. MILES will count it.**
+*Touch grass. MILES will count it.*
